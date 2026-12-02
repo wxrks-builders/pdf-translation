@@ -146,7 +146,7 @@ from a business tool:
 ### The gate
 
 - `"public"` in `client/src/locales/_languages.json` lists the languages offered to everyone:
-  the footer switcher, the language suggestion, hreflang and the sitemap. Today it is `["en"]`.
+  the footer switcher, the language suggestion, hreflang and the sitemap. Today it is `["en", "de"]`.
 - Every other language still opens by its address, for reviewers: `/pt-br/pdf`, `/es/pdf`,
   `/fr/pdf`, `/de/pdf`, `/it/pdf`, `/sv/pdf`, `/ar/pdf`, `/zh-cn/pdf`, `/ja/pdf`, `/ko/pdf`, and the
   same prefix in front of any page (`/es/pricing`, `/es/login`, `/es/documents`, a job's
@@ -170,6 +170,14 @@ from a business tool:
   - `name restored` / `placeholder name restored` / `arrow turned for right-to-left`: a
     never-translate name (Confidence Score, Smells, G2 Leader), a `{placeholder}` or the Arabic
     jobs-list arrow put back by hand; nothing else was edited.
+- German went public on 2026-12-02, Rodrigo's call: wxrks.com's German PDF article draws German
+  search traffic, and the translator had nothing in German to send it to. Before that, Claude Code
+  proofread all 403 German messages and corrected 95 (`by` says "corrected by Claude Code"): "Hauptfach"
+  for the Major severity, "Kostenpflichtig" for Paid, "Übersetzen in ins Deutsche", a broken Smells
+  summary, "ins {language}" (the names come as "Englisch", so it read "ins Englisch"), infinitive
+  progress labels, five words for the sample, and the landing page's title and heading, now aimed at
+  "PDF übersetzen" and "Online-PDF-Übersetzer". A German speaker's review is still owed: every message
+  stays `pending review`.
 - Only a person sets `approved`, with their name in `by`. A fix goes into the language file and
   its status in the same change.
 - Who approves each language: [name or team per language — to fill in]
@@ -201,8 +209,10 @@ Decide, then update the glossary and the files.
   code change in `client/src/i18n/format.js`. "socio" for partner may read as co-owner.
 - fr / it: the activity pill is rephrased so articles agree with language names; Italian uses
   "anteprima" for both sample and preview.
-- de: the suggestion's button reads "In Deutsch ansehen" ("Auf Deutsch ansehen"?). "Probe" for the sample may read as a product sample ("Leseprobe"? "Probeseiten"?); "Credits im
-  Wert von 18 $" is long on a button; "Memory" became "Translation Memory" (the card game).
+- de (settled 2026-12-02): "Auf Deutsch ansehen"; the sample is "Probeübersetzung" (its pages
+  "Probeseiten"); money is "Guthaben" ("18 $ Guthaben erhalten") and counted units are "Credits";
+  language names follow a colon or "von … nach …", never "ins {language}". Still open: "Speicher" /
+  "Übersetzungsspeicher" for Memory, or the industry's "Translation Memory".
 - sv: "krediter" may read as loan credit.
 - ar: وحدة رصيد for counted credits; dual forms after numbers; buttons use masculine imperatives;
   مهامي or ترجماتي for "My jobs"; prices render as `Intl` writes them for `ar` ("18 US$").
@@ -231,6 +241,8 @@ Decide, then update the glossary and the files.
   download), with line height 1.7 for body text and no letter-spacing.
 - 2026-11-27: the interface is translated through wxrks, not drafted by the coding agent, and
   every language waits behind the review gate (`"public"` in `_languages.json`).
+- 2026-12-02: German public (`"public": ["en", "de"]`) after Claude Code's proofread, before a
+  German speaker's review (Review, Status).
 - 2026-11-27: a message never depends on a translator note to come out right, because machine
   translation doesn't read `_context.json`. The language suggestion names the language through
   `{language}` ("This page is also available in {language}."), filled with the language's own name.

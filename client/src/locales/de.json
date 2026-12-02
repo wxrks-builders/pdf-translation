@@ -3,19 +3,19 @@
     "home": {
       "title": "Kostenloser Online-Dokumentübersetzer | wxrks",
       "description": "Laden Sie eine PDF-, Word-, PowerPoint- oder Excel-Datei hoch und laden Sie sie in über 100 Sprachen übersetzt herunter. Kostenlos bis zu 2.000 Wörter (etwa 8 Seiten) pro Tag.",
-      "heading": "Ein Dokument übersetzen",
+      "heading": "Dokument übersetzen",
       "intro": "PDF, Word, PowerPoint, Excel und mehr in über 100 Sprachen."
     },
     "pdf": {
-      "title": "Kostenloser PDF-Übersetzer, der Ihr Design beibehält | wxrks",
-      "description": "Übersetzen Sie ein PDF in über 100 Sprachen und behalten Sie Layout, Schriftarten und Bilder in Word und PDF bei. Kostenlos bis zu 2.000 Wörter (etwa 8 Seiten) pro Tag.",
-      "heading": "Ein PDF übersetzen und das Design beibehalten",
-      "intro": "Erhalten Sie eine bearbeitbare Word-Datei und ein PDF, das wie Ihr Original aussieht."
+      "title": "PDF übersetzen kostenlos – Online-PDF-Übersetzer | wxrks",
+      "description": "PDF online übersetzen und das Layout behalten: als PDF wie das Original und als Word-Datei. Über 100 Sprachen, kostenlos bis 2.000 Wörter am Tag.",
+      "heading": "PDF übersetzen und das Layout behalten",
+      "intro": "Kostenloser Online-PDF-Übersetzer: Sie erhalten ein PDF, das wie Ihr Original aussieht, und eine Word-Datei zum Bearbeiten."
     },
     "documents": {
       "title": "Dokumentübersetzer für Word, PowerPoint & Excel | wxrks",
       "description": "Übersetzen Sie Word-, PowerPoint-, Excel-, PDF-, CSV- und Textdateien in über 100 Sprachen – im gleichen Format. Kostenlos bis zu 2.000 Wörter (etwa 8 Seiten) pro Tag.",
-      "heading": "Übersetzen Sie Word, PowerPoint, Excel und mehr",
+      "heading": "Word, PowerPoint, Excel und mehr übersetzen",
       "intro": "Laden Sie Ihre übersetzte Datei im selben Format herunter, in dem Sie sie hochgeladen haben."
     }
   },
@@ -29,8 +29,8 @@
   "common": {
     "loading": "Wird geladen …",
     "buyWords": "Wörter kaufen",
-    "getCredits": "Erhalten Sie {amount} an Guthaben",
-    "newHere": "Neu hier? Melden Sie sich an und erhalten Sie {amount} an Guthaben",
+    "getCredits": "{amount} Guthaben erhalten",
+    "newHere": "Neu hier? Bei der Anmeldung erhalten Sie {amount} Guthaben",
     "openingCheckout": "Checkout wird geöffnet …",
     "checkoutFailed": "Der Checkout wurde nicht geöffnet. Versuchen Sie es gleich noch einmal.",
     "translateAnother": "Ein weiteres Dokument übersetzen",
@@ -43,14 +43,14 @@
     "pdfFiles": "Eine Word-Datei und ein PDF, das wie Ihr Original aussieht"
   },
   "creditAdded": {
-    "text": "<strong>{amount} Guthaben für die Anmeldung hinzugefügt.</strong> Sie haben {balance}.",
+    "text": "<strong>{amount} Guthaben für Ihre Anmeldung gutgeschrieben.</strong> Sie haben {balance}.",
     "close": "Schließen"
   },
   "suggest": {
     "label": "Sprache",
     "text": "Diese Seite ist auch auf {language} verfügbar.",
-    "accept": "In {language} ansehen",
-    "dismiss": "Englisch beibehalten"
+    "accept": "Auf {language} ansehen",
+    "dismiss": "Bei Englisch bleiben"
   },
   "footer": {
     "pdf": "PDF-Übersetzer",
@@ -74,19 +74,19 @@
     "checkout_failed": "Der Checkout wurde nicht geöffnet. Versuchen Sie es gleich noch einmal.",
     "not_found": "Wir konnten das nicht finden. Der Link ist möglicherweise falsch oder nicht mehr aktuell.",
     "no_files": "Fügen Sie zuerst ein Dokument hinzu.",
-    "invalid_target_locale": "Eine der Sprachen, in die übersetzt werden soll, ist nicht verfügbar. Wählen Sie ein anderes aus.",
+    "invalid_target_locale": "Eine der Sprachen, in die übersetzt werden soll, ist nicht verfügbar. Wählen Sie eine andere aus.",
     "invalid_source_locale": "Die Sprache des Dokuments ist nicht verfügbar. Wählen Sie eine andere aus.",
     "no_target_locales": "Wählen Sie die Sprache aus, in die übersetzt werden soll.",
-    "too_many_languages": "{max, plural, one {Bis zu # Sprache pro Dokument. Weitere Informationen finden Sie auf der wxrks-Plattform.} other {Bis zu # Sprachen pro Dokument. Weitere Informationen finden Sie auf der wxrks-Plattform.}}",
+    "too_many_languages": "{max, plural, one {Bis zu # Sprache pro Dokument. Für mehr nutzen Sie die wxrks-Plattform.} other {Bis zu # Sprachen pro Dokument. Für mehr nutzen Sie die wxrks-Plattform.}}",
     "target_equals_source": "Wählen Sie eine andere Sprache als die des Dokuments.",
     "unsupported_file_type": "Dieser Dateityp kann hier nicht übersetzt werden. Probieren Sie eine PDF-, Word-, PowerPoint- oder Excel-Datei aus.",
     "free_tier_one_file": "Der kostenlose Übersetzer verarbeitet jeweils eine Datei.",
     "free_limit_reached": "Der kostenlose Übersetzer übersetzt ein Dokument pro Tag.",
     "filename_collision": "Zwei Dateinamen sind zu ähnlich, um sie nach dem Hochladen unterscheiden zu können. Benennen Sie eine Datei um und versuchen Sie es erneut.",
-    "not_authenticated": "Melden Sie sich an, um dies zu tun.",
+    "not_authenticated": "Melden Sie sich dafür an.",
     "preview_failed": "Die Vorschau konnte nicht erstellt werden.",
     "preview_only": "Dies ist eine Vorschau und kann daher nicht heruntergeladen werden.",
-    "expired": "Diese Datei wurde nach 30 Tagen gelöscht. Laden Sie es erneut hoch.",
+    "expired": "Diese Datei wurde nach 30 Tagen gelöscht. Laden Sie sie erneut hoch.",
     "rate_limited": "Zu viele Versuche. Versuchen Sie es später erneut.",
     "file_too_large": "Diese Datei ist zu groß. Das Limit beträgt {maxMb, number} MB.",
     "languages_unavailable": "Die Sprachliste wurde nicht geladen. Versuchen Sie es gleich noch einmal.",
@@ -95,8 +95,8 @@
   "upload": {
     "landing": {
       "home": "Sehen Sie sich die erste Seite in Ihrer Sprache an, bevor Sie sie herunterladen.",
-      "pdf": "Erhalten Sie eine bearbeitbare Word-Datei und ein PDF, das wie Ihr Original aussieht. Sehen Sie sich Seite 1 an, bevor Sie den Download starten.",
-      "documents": "Sie erhalten Ihre Datei im Format zurück, in dem Sie sie hochgeladen haben. Sehen Sie es sich an, bevor Sie es herunterladen."
+      "pdf": "Kostenloser Online-PDF-Übersetzer: Sie erhalten ein PDF, das wie Ihr Original aussieht, und eine Word-Datei zum Bearbeiten. Seite 1 sehen Sie vor dem Download.",
+      "documents": "Sie erhalten Ihre Datei im Format zurück, in dem Sie sie hochgeladen haben. Sehen Sie sie sich vor dem Download an."
     },
     "errors": {
       "languages": "Sprachen konnten nicht geladen werden.",
@@ -115,7 +115,7 @@
     "onlyFirstFile": "{count, plural, one {Der kostenlose Übersetzer verarbeitet jeweils eine Datei, deshalb haben wir <file/> beibehalten. <a>Melden Sie sich an</a>, um bis zu # Datei auf einmal zu senden.} other {Der kostenlose Übersetzer verarbeitet jeweils eine Datei, deshalb haben wir <file/> beibehalten. <a>Melden Sie sich an</a>, um bis zu # Dateien gleichzeitig zu senden.}}",
     "from": "Von",
     "fromPlaceholder": "Sprache eingeben",
-    "into": "Übersetzen in ins Deutsche",
+    "into": "Übersetzen in",
     "intoPlaceholder": "Geben Sie eine Sprache ein, z. B. Portugiesisch",
     "submit": "Übersetzen",
     "submitting": "Wird hochgeladen …",
@@ -123,9 +123,9 @@
     "moreLanguages": "{max, plural, one {Benötigen Sie mehr als # Sprache? Die wxrks-Plattform übersetzt in einem Projekt in all diese Sprachen. <a>Kostenlos mit wxrks starten</a>} other {Benötigen Sie mehr als # Sprachen? Die wxrks-Plattform übersetzt in einem Projekt in all diese Sprachen. <a>Kostenlos mit wxrks starten</a>}}"
   },
   "freeUsed": {
-    "title": "Ihr kostenloses Dokument für heute wurde bereits verwendet",
-    "body": "{when, select, hours {{hours, plural, one {Ein neues Exemplar mit bis zu {amount} ist in # Stunde fertig.} other {Ein neues Exemplar mit bis zu {amount} ist in # Stunden verfügbar.}}} other {Morgen ist ein neues verfügbar.}} Möchten Sie diese Datei jetzt? {offer, select, signup {Melden Sie sich an und erhalten Sie {credit} Credits: {creditAmount}.} other {{packAmount} kosten {price}, einmalig bezahlt.}}",
-    "buyPack": "Kaufen Sie {words, number} Wörter für {price}",
+    "title": "Ihr kostenloses Dokument für heute ist schon genutzt",
+    "body": "{when, select, hours {{hours, plural, one {Ein neues Dokument mit bis zu {amount} steht in # Stunde bereit.} other {Ein neues Dokument mit bis zu {amount} steht in # Stunden bereit.}}} other {Morgen steht ein neues bereit.}} Möchten Sie diese Datei jetzt? {offer, select, signup {Melden Sie sich an und erhalten Sie {credit} Guthaben: {creditAmount}.} other {{packAmount} kosten {price}, einmalig bezahlt.}}",
+    "buyPack": "{words, number} Wörter für {price} kaufen",
     "allPacks": "Alle Wortpakete ansehen"
   },
   "platform": {
@@ -165,7 +165,7 @@
         "hint": "Liest sich wie ein Text, der in der jeweiligen Sprache verfasst wurde. Aussagen und Zahlen bleiben exakt."
       },
       "legal": {
-        "label": "Rechtliches",
+        "label": "Juristisch",
         "hint": "Treu und wörtlich. Definierte Begriffe bleiben jedes Mal gleich."
       },
       "technical": {
@@ -191,7 +191,7 @@
   "picker": {
     "count": "{count, number} von {max, number}",
     "upTo": "Bis zu {max, number}",
-    "full": "{max, plural, one {# Sprache, das Maximum für eine Datei} other {# Sprachen, die meisten für eine Datei}}",
+    "full": "{max, plural, one {# Sprache, das Maximum für eine Datei} other {# Sprachen, das Maximum für eine Datei}}",
     "addAnother": "Weitere Sprache hinzufügen",
     "remove": "{language} entfernen"
   },
@@ -207,54 +207,54 @@
     "convert": {
       "label": "Bearbeitbare Word-Version erstellt",
       "reader": "Von unserem eigenen Reader gelesen",
-      "active": "Eine Word-Version Ihrer PDF erstellen",
-      "todo": "Eine Word-Version Ihrer PDF-Datei",
+      "active": "Word-Version Ihres PDFs wird erstellt",
+      "todo": "Eine Word-Version Ihres PDFs",
       "sub": "Eine Version, die Sie in Word bearbeiten können.",
       "pages": "{pages, plural, one {# Seite} other {# Seiten}}",
       "converted": "Aus dem PDF konvertiert"
     },
     "count": {
       "label": "Gezählte Wörter",
-      "active": "Wörter zählen",
+      "active": "Wörter werden gezählt",
       "todo": "Wortanzahl",
       "sub": "Bei kurzen Dokumenten dauert es normalerweise weniger als eine Minute."
     },
     "sample": {
-      "picked": "{range, select, span {Seiten {first, number} bis {last, number} für Ihre kostenlose Leseprobe ausgewählt} single {Seite {first, number} für Ihre kostenlose Probe ausgewählt} other {Die Seiten der Datei, die für Ihre kostenlose Probe ausgewählt wurden}}",
-      "picking": "Seiten für Ihre kostenlose Probe auswählen",
-      "pickedDetail": "Diese Datei überschreitet das kostenlose {amount}, daher sehen Sie zuerst diese Seiten.",
-      "prepared": "{range, select, span {Seiten {first, number} bis {last, number} vorbereitet} single {Seite {first, number} vorbereitet} other {Die Seiten der Stichprobe sind fertig.}}",
-      "preparing": "{range, select, span {Seiten {first, number} bis {last, number} werden vorbereitet} single {Seite {first, number} wird vorbereitet} other {Seiten der Leseprobe werden vorbereitet}}",
-      "prepSub": "Der Text und das Layout der Leseprobe werden gelesen.",
-      "translated": "{range, select, span {Seiten {first, number} bis {last, number} ins {language} übersetzt} single {Seite {first, number} ins {language} übersetzt} other {Die Seiten der Stichprobe wurden ins {language} übersetzt.}}",
-      "translating": "{range, select, span {Seiten {first, number} bis {last, number} werden ins {language} übersetzt} single {Seite {first, number} wird ins {language} übersetzt} other {Die Seiten der Stichprobe werden ins {language} übersetzt}}",
-      "translateSub": "Mit der gesamten Stichprobe als Kontext.",
-      "layoutLabel": "Auf Ihren Seiten wieder einfügen",
+      "picked": "{range, select, span {Seiten {first, number} bis {last, number} für Ihre kostenlose Probeübersetzung ausgewählt} single {Seite {first, number} für Ihre kostenlose Probeübersetzung ausgewählt} other {Seiten für Ihre kostenlose Probeübersetzung ausgewählt}}",
+      "picking": "Seiten für Ihre kostenlose Probeübersetzung werden ausgewählt",
+      "pickedDetail": "Diese Datei ist länger als die kostenlosen {amount}, daher sehen Sie zuerst diese Seiten",
+      "prepared": "{range, select, span {Seiten {first, number} bis {last, number} vorbereitet} single {Seite {first, number} vorbereitet} other {Probeseiten vorbereitet}}",
+      "preparing": "{range, select, span {Seiten {first, number} bis {last, number} werden vorbereitet} single {Seite {first, number} wird vorbereitet} other {Probeseiten werden vorbereitet}}",
+      "prepSub": "Text und Layout der Probeseiten werden gelesen.",
+      "translated": "{range, select, span {Seiten {first, number} bis {last, number} übersetzt: {language}} single {Seite {first, number} übersetzt: {language}} other {Probeseiten übersetzt: {language}}}",
+      "translating": "{range, select, span {Seiten {first, number} bis {last, number} werden übersetzt: {language}} single {Seite {first, number} wird übersetzt: {language}} other {Probeseiten werden übersetzt: {language}}}",
+      "translateSub": "Mit allen Probeseiten als Kontext.",
+      "layoutLabel": "Wieder auf Ihre Seiten gesetzt",
       "layoutTodo": "Ihre Seiten in der neuen Sprache",
-      "readyLabel": "Ihre Vorschau",
-      "readyActive": "Ihre Stichprobe wird geöffnet",
-      "readyTodo": "Ihre kostenlose Vorschau, Seite für Seite"
+      "readyLabel": "Ihre Probeübersetzung",
+      "readyActive": "Ihre Probeübersetzung wird geöffnet",
+      "readyTodo": "Ihre Probeübersetzung, Seite für Seite"
     },
     "credits": {
-      "label": "Mit Ihren Guthaben bezahlt",
+      "label": "Mit Ihren Credits bezahlt",
       "detail": "{credits, plural, one {# Credit} other {# Credits}}"
     },
     "tone": {
       "label": "Ihr Ton ist festgelegt",
-      "active": "Ihren Ton festlegen",
+      "active": "Ihr Ton wird festgelegt",
       "todo": "Ihr Ton"
     },
     "translate": {
-      "label": "Übersetzt ins {language}",
-      "active": "Übersetzung ins {language}",
-      "todo": "Übersetzung ins {language}",
+      "label": "Übersetzt: {language}",
+      "active": "Wird übersetzt: {language}",
+      "todo": "Übersetzung: {language}",
       "sub": "Der längste Schritt. Sie können den Tab schließen; die Dateien kommen per E-Mail.",
       "detail": "Das gesamte Dokument als Kontext"
     },
     "layout": {
       "label": "Übersetzung wieder auf Ihren Seiten",
-      "wordOnly": "Nur für diese eine Word-Datei",
-      "active": "Die Übersetzung wieder auf Ihren Seiten platzieren",
+      "wordOnly": "Hier nur als Word-Datei",
+      "active": "Die Übersetzung wird auf Ihre Seiten gesetzt",
       "todo": "Das PDF, das wie Ihr Original aussieht",
       "sub": "Die Übersetzung wird auf Ihre Originalseiten übertragen.",
       "failed": "Das Design ließ sich nicht wiederherstellen"
@@ -262,7 +262,7 @@
     "ready": {
       "label": "Dateien bereit",
       "active": "Dateien werden vorbereitet",
-      "todo": "Ihre Dateien stehen zum Download bereit."
+      "todo": "Ihre Dateien, bereit zum Download"
     },
     "earlier": "früher",
     "almostDone": "Fast fertig",
@@ -285,27 +285,27 @@
       "generic": "In dieser Datei konnten wir keinen Text finden. Versuchen Sie es mit einer Datei, in der Sie den Text auswählen können."
     },
     "stopped": {
-      "noTextTitle": "Wir konnten keinen zu übersetzenden Text finden.",
+      "noTextTitle": "Wir konnten keinen Text zum Übersetzen finden",
       "cancelledTitle": "Abgebrochen",
       "failedTitle": "Etwas ist schiefgelaufen",
-      "noTextBody": "{reason} Dieses Dokument zählt nicht zu Ihren kostenlosen Dokumenten.",
+      "noTextBody": "{reason} Dieses Dokument wird nicht als Ihr kostenloses Dokument für heute gezählt.",
       "cancelledBody": "Für diesen Auftrag wird nichts Weiteres übersetzt.",
       "failedBody": "Die Übersetzung wurde nicht abgeschlossen. Versuchen Sie es erneut oder antworten Sie auf eine unserer E-Mails. Dann kümmert sich jemand darum."
     },
     "gated": {
       "titlePreview": "Seite 1 ist fertig. Wohin sollen wir die Dateien senden?",
-      "title": "Ihre Übersetzung ist fertig. Wohin sollen wir es senden?",
+      "title": "Ihre Übersetzung ist fertig. Wohin sollen wir sie senden?",
       "bodyEmail": "Ihre Downloads werden sofort geöffnet, und wir senden Ihnen die Links per E-Mail, damit Sie sie später wiederfinden.",
       "body": "Ihre Downloads werden sofort geöffnet.",
       "footnote": "Kostenlos: ein Dokument pro Tag. Keine Karte, kein Abonnement. wxrks ist nach SOC 2 Type 2 geprüft, und Ihre Datei wird nach 30 Tagen gelöscht."
     },
     "email": {
-      "sendFiles": "Senden Sie mir die Dateien",
+      "sendFiles": "Dateien senden",
       "news": "Senden Sie mir außerdem etwa einmal im Monat Neuigkeiten zu wxrks-Produkten.",
       "privacy": "Wir verwenden Ihre E-Mail-Adresse, um Ihnen diese Dateien zu senden. Produktneuigkeiten nur, wenn Sie das Kästchen ankreuzen."
     },
     "delivered": {
-      "title": "Ihre Übersetzung ist fertig.",
+      "title": "Ihre Übersetzung ist fertig",
       "tone": "Ton: {tone}",
       "alsoSent": "Wir haben die Links auch an {email} gesendet.",
       "scanned": "{pages, plural, one {Dieses PDF wurde eingescannt, deshalb haben wir zuerst den Text von der Seite ausgelesen. Sie erhalten eine Word-Datei; ein PDF, bei dem das Design erhalten bleibt, wird aus Scans noch nicht erstellt.} other {Dieses PDF wurde eingescannt. Deshalb haben wir zuerst den Text von seinen # Seiten ausgelesen. Sie erhalten eine Word-Datei; ein PDF, bei dem das Design erhalten bleibt, wird aus Scans noch nicht erstellt.}}",
@@ -314,8 +314,8 @@
       "nothing": "Für diese Sprache wurde nichts zurückgegeben.",
       "downloadLanguage": "Alles herunterladen ({language}, ZIP)",
       "hideFlags": "Ausblenden",
-      "showFlags": "{count, plural, one {Sehen Sie sich den Satz zur Überprüfung an} other {Sehen Sie sich die # Sätze zur Überprüfung an.}}",
-      "beta": "Beta: Das Design bleibt erhalten: Die PDF zeichnet die Übersetzung in einer ähnlichen Schriftart auf Ihren Originalseiten neu. Prüfen Sie die Datei, bevor Sie sie teilen; die Word-Datei ist die Version zum Bearbeiten."
+      "showFlags": "{count, plural, one {Den zu prüfenden Satz ansehen} other {Die # zu prüfenden Sätze ansehen}}",
+      "beta": "Beta: Das PDF im Originaldesign setzt die Übersetzung in einer ähnlichen Schrift auf Ihre Originalseiten. Prüfen Sie es, bevor Sie es weitergeben; die Word-Datei ist die Version zum Bearbeiten."
     },
     "variant": {
       "design": "Sieht aus wie Ihr Original",
@@ -325,51 +325,51 @@
     },
     "next": {
       "title": "Nächste Datei?",
-      "body": "{account, select, user {Ihr nächstes kostenloses Dokument mit bis zu {amount} ist morgen fertig. Um heute weiterzumachen, kaufen Sie Wörter – einmalig bezahlt.} other {Ihr nächstes kostenloses Dokument mit bis zu {amount} ist morgen fertig. Melden Sie sich an, um heute weiterzumachen, und erhalten Sie {credit} Guthaben: {creditAmount}.}}",
+      "body": "{account, select, user {Ihr nächstes kostenloses Dokument mit bis zu {amount} steht morgen bereit. Um heute weiterzumachen, kaufen Sie Wörter, einmalig bezahlt.} other {Ihr nächstes kostenloses Dokument mit bis zu {amount} steht morgen bereit. Um heute weiterzumachen, melden Sie sich an und erhalten Sie {credit} Guthaben: {creditAmount}.}}",
       "teams": "Erfahren Sie, was wxrks für Teams leistet"
     },
     "card": {
       "firstFree": "Kostenlos: Ihr erstes Dokument",
       "freeToday": "Kostenlos: Ihr Dokument für heute, bis zu {amount}",
-      "paid": "Aus Ihren Guthaben bezahlt: {credits, number}",
-      "paidLater": "Wird nach dem Zählen der Wörter von Ihren Guthaben abgezogen",
+      "paid": "Mit Ihren Credits bezahlt: {credits, number}",
+      "paidLater": "Wird nach dem Zählen der Wörter von Ihren Credits abgezogen",
       "balance": "{amount} auf Ihrem Konto",
       "deleted": "Nach 30 Tagen gelöscht",
       "byEmailTitle": "Ihre Dateien kommen per E-Mail",
       "byEmailBody": "Wir senden sie an {email}, sobald sie fertig sind. Sie können diesen Tab schließen.",
       "askTitle": "Dateien per E-Mail erhalten",
       "askBody": "Hinterlassen Sie Ihre E-Mail-Adresse und schließen Sie den Tab. Wir senden die Dateien, sobald sie fertig sind.",
-      "askCta": "Senden Sie mir die Dateien per E-Mail",
-      "hereTitle": "Ihre Dateien werden hier angezeigt.",
+      "askCta": "Dateien per E-Mail senden",
+      "hereTitle": "Ihre Dateien erscheinen hier",
       "hereBody": "Lassen Sie diesen Tab geöffnet: Sie erscheinen auf dieser Seite, sobald sie fertig sind."
     },
     "progress": {
       "continued": "Dort weitergemacht, wo Ihre Datei aufgehört hatte: Sie wurde bereits empfangen, konvertiert und gezählt, sodass nichts erneut hochgeladen wurde. Jetzt sind alle Seiten übersetzt, jede mit der gesamten Datei als Kontext.",
-      "steps": "{total, plural, one {{done, number} von # Schritt abgeschlossen} other {{done, number} von # Schritten erledigt}}",
+      "steps": "{total, plural, one {{done, number} von # Schritt abgeschlossen} other {{done, number} von # Schritten abgeschlossen}}",
       "label": "Übersetzungsfortschritt"
     },
     "status": {
       "done": "Fertig",
       "inProgress": "In Bearbeitung",
-      "sampleReady": "Beispiel bereit",
+      "sampleReady": "Probeübersetzung bereit",
       "ready": "Bereit zum Übersetzen",
       "cancelled": "Abgebrochen",
       "stopped": "Gestoppt"
     },
     "severity": {
       "critical": "Kritisch",
-      "major": "Hauptfach",
+      "major": "Erheblich",
       "minor": "Geringfügig"
     },
     "score": {
       "name": "Confidence Score",
       "checking": "Übersetzung wird überprüft …",
       "reading": "Smells, die wxrks-Prüfung auf Bedeutungsprobleme, liest jeden Satz.",
-      "summary": "Smells, die wxrks auf Bedeutungsprobleme prüfen, {sentences, plural, one {Lesen Sie den einen Satz.} other {Alle # Sätze lesen}}. {flagged, plural, =0 {Es wurde nichts zum Überprüfen gefunden.} one {# ist einen zweiten Blick wert.} other {# sind einen zweiten Blick wert.}}",
+      "summary": "Smells, die wxrks-Prüfung auf Bedeutungsprobleme, {sentences, plural, one {hat den einen Satz gelesen} other {hat alle # Sätze gelesen}}. {flagged, plural, =0 {Es wurde nichts zum Überprüfen gefunden.} one {# ist einen zweiten Blick wert.} other {# sind einen zweiten Blick wert.}}",
       "part": {
         "clean": "{count, plural, one {# ohne Probleme} other {# ohne Probleme}}",
-        "minor": "{count, plural, one {# geringfügig} other {# kleinere}}",
-        "major": "{count, plural, one {# Hauptfach} other {# Hauptfächer}}",
+        "minor": "{count, plural, one {# geringfügig} other {# geringfügig}}",
+        "major": "{count, plural, one {# erheblich} other {# erheblich}}",
         "critical": "{count, plural, one {# kritisch} other {# kritisch}}"
       },
       "line": "Confidence Score {score}",
@@ -389,11 +389,11 @@
       "thanks": "Vielen Dank. Eine Person liest jede Notiz."
     },
     "review": {
-      "eyebrow": "Lassen Sie es von einer Person überprüfen.",
+      "eyebrow": "Von einer Person prüfen lassen",
       "title": "{count, plural, =0 {Ein Übersetzer prüft die gesamte Datei} one {Ein Übersetzer prüft diesen Satz oder die gesamte Datei.} other {Ein Übersetzer prüft die # Sätze oder die gesamte Datei.}}",
       "intro": "{partners, select, yes {Am besten für Verträge, medizinische Texte und alles, was Sie veröffentlichen. Diese Partner übersetzen bei wxrks in die Sprache {language}.} other {Am besten für Verträge, medizinische Texte und alles, was Sie veröffentlichen.}}",
       "finding": "Übersetzer für {language} werden gesucht …",
-      "ask": "Um eine Bewertung bitten",
+      "ask": "Prüfung anfragen",
       "find": "Übersetzer für {language} finden",
       "footer": "Partner legen ihren eigenen Preis fest und antworten per E-Mail. Zuerst Premium Partner, dann jedes Mal eine neue Mischung. <a>Alle Partner ansehen</a>"
     },
@@ -405,16 +405,16 @@
     "preview": {
       "original": "Original",
       "altOriginal": "Seite {page, number} Ihres Originaldokuments",
-      "altTranslated": "Seite {page, number} ins {language} übersetzt",
+      "altTranslated": "Seite {page, number}, übersetzt: {language}",
       "fullSize": "In voller Größe öffnen"
     },
     "sample": {
       "range": "{span, select, yes {{hasTotal, select, yes {Seiten {first, number}–{last, number} von {total, number}} other {Seiten {first, number}–{last, number}}}} other {{hasTotal, select, yes {Seite {first, number} von {total, number}} other {Seite {first, number}}}}}",
       "translating": "{pages, plural, one {Eine Seite davon wird übersetzt, damit Sie das Ergebnis sehen können …} other {# Seiten davon werden übersetzt, damit Sie das Ergebnis sehen können …}}",
-      "progressLabel": "Beispielübersetzung",
+      "progressLabel": "Probeübersetzung",
       "caption": "{hasTone, select, yes {{range}, kostenlos übersetzt (Ton: {tone}). Die Downloads enthalten die gesamte Datei.} other {{range}, kostenlos übersetzt. Die Downloads enthalten die gesamte Datei.}}",
       "page": "{hasTotal, select, yes {Seite {page, number} von {total, number}} other {Seite {page, number}}}",
-      "viewLabel": "So zeigen Sie die Seiten an",
+      "viewLabel": "Seitenansicht",
       "sideBySide": "Nebeneinander",
       "only": "Nur {language}, größer",
       "previous": "Zurück",
@@ -429,36 +429,36 @@
       "notNow": "Nicht jetzt?",
       "shorter": "Eine kürzere Datei kostenlos übersetzen",
       "shorterShort": "Eine kürzere Datei",
-      "buyFrom": "Wörter für {price} kaufen",
+      "buyFrom": "Wörter ab {price} kaufen",
       "team": "Teamkonto",
-      "nextSample": "Als Nächstes: Ihre kostenlose Vorschau, Seite für Seite.",
-      "inFull": "Diese Datei wird vollständig übersetzt.",
+      "nextSample": "Als Nächstes: Ihre Probeübersetzung, Seite für Seite.",
+      "inFull": "Diese Datei wird vollständig übersetzt",
       "seeWhole": "Die vollständige Übersetzung ansehen",
-      "readyAll": "{hasTotal, select, yes {{total, plural, one {Bereit, # Seite vollständig zu übersetzen} other {Bereit, alle # Seiten zu übersetzen}}} other {Bereit, die gesamte Datei zu übersetzen}}",
+      "readyAll": "{hasTotal, select, yes {{total, plural, one {Bereit, # Seite zu übersetzen} other {Bereit, alle # Seiten zu übersetzen}}} other {Bereit, die gesamte Datei zu übersetzen}}",
       "translateAll": "{hasTotal, select, yes {{total, plural, one {# Seite übersetzen} other {Alle # Seiten übersetzen}}} other {Die ganze Datei übersetzen}}",
-      "translateAllFor": "{hasTotal, select, yes {{total, plural, one {Übersetzen Sie alle # Seite für {price}} other {Übersetzen Sie alle # Seiten für {price}}}} other {Übersetzen Sie die gesamte Datei für {price}}}",
+      "translateAllFor": "{hasTotal, select, yes {{total, plural, one {# Seite für {price} übersetzen} other {Alle # Seiten für {price} übersetzen}}} other {Die ganze Datei für {price} übersetzen}}",
       "needsCredits": "{credits, plural, one {Für diese Datei wird # Credit benötigt} other {Für diese Datei werden # Credits benötigt.}}",
-      "uses": "In {languages}. Verwendet {credits, number} von Ihrem {balance, plural, one {# Credit} other {# Credits}}; {restWords, plural, one {{rest} bleibt in Ihrem Konto.} other {{rest} bleiben in Ihrem Konto.}}",
+      "uses": "In {languages}. Verwendet {credits, number} {balance, plural, one {von Ihrem # Credit} other {von Ihren # Credits}}; {restWords, plural, one {{rest} bleibt auf Ihrem Konto.} other {{rest} bleiben auf Ihrem Konto.}}",
       "short": "{fits, select, yes {Ihr Konto verfügt über {amount}. {pack} deckt das ab. Nach der Zahlung wird ab hier übersetzt, ohne dass Sie die Datei erneut hochladen müssen.} other {Ihr Konto verfügt über {amount}. Nach der Zahlung wird ab hier übersetzt, ohne dass Sie die Datei erneut hochladen müssen.}}",
       "typeEmail": "Geben Sie Ihre E-Mail-Adresse ein, um die vollständige Datei herunterzuladen.",
       "allIn": "{hasTotal, select, yes {{total, plural, one {Alle # Seite, in {languages}.} other {Alle # Seiten in {languages}.}}} other {Die gesamte Datei in {languages}.}}",
       "signupSub": "{restPack, select, yes {Melden Sie sich kostenlos mit Ihrer E-Mail-Adresse an: Ihr Konto startet mit {amount}, und ein Paket für {price} deckt die übrigen {rest, number} ab.} other {Melden Sie sich kostenlos mit Ihrer E-Mail-Adresse an: Ihr Konto startet mit {amount}.}}",
       "getComplete": "Die vollständige Datei erhalten",
       "signupFree": "Kostenlos registrieren",
-      "expired": "Dieser Link ist abgelaufen. Geben Sie Ihre E-Mail-Adresse erneut ein, und wir senden Ihnen eine neue.",
-      "sampled": "{alsoFree, select, yes {{total, plural, one {{sampled, number} von # Seite wird übersetzt. Die anderen {left, number} sind auch kostenlos.} other {{sampled, number} von # Seiten wurden übersetzt. Die anderen {left, number} sind auch kostenlos.}}} other {{total, plural, one {{sampled, number} von # Seite wird übersetzt.} other {{sampled, number} von # Seiten wurden übersetzt.}}}}",
-      "picking": "Seiten zum Übersetzen auswählen, damit Sie das Ergebnis sehen können …",
+      "expired": "Dieser Link ist abgelaufen. Geben Sie Ihre E-Mail-Adresse erneut ein, und wir senden Ihnen einen neuen.",
+      "sampled": "{alsoFree, select, yes {{total, plural, one {{sampled, number} von # Seite ist übersetzt. Die anderen {left, number} sind auch kostenlos.} other {{sampled, number} von # Seiten sind übersetzt. Die anderen {left, number} sind auch kostenlos.}}} other {{total, plural, one {{sampled, number} von # Seite ist übersetzt.} other {{sampled, number} von # Seiten sind übersetzt.}}}}",
+      "picking": "Seiten werden ausgewählt, damit Sie das Ergebnis sehen können …",
       "byEmail": "Ihre übersetzte Datei per E-Mail",
       "free": "Kostenlos",
       "freeLeft": "{pages, plural, one {Kostenlos, und für Ihre nächsten Dateien ist noch etwa # Seite übrig} other {Kostenlos, und für Ihre nächsten Dateien sind noch etwa # Seiten übrig}}",
       "payRest": "Kostenlos anmelden; nur für den Rest bezahlen",
-      "deleted": "Ihre Datei wird nach 30 Tagen gelöscht.",
+      "deleted": "Ihre Datei wird nach 30 Tagen gelöscht",
       "allFree": "{hasTotal, select, yes {{total, plural, one {Alle # Seite kostenlos} other {Alle # Seiten kostenlos}}} other {Die ganze Datei kostenlos}}",
       "stickyNote": "{toGo, select, yes {{left, plural, one {Noch # Seite. Keine Karte, kein Passwort.} other {Noch # Seiten. Keine Karte, kein Passwort.}}} other {Keine Karte, kein Passwort.}}",
       "stickyNoteRest": "Melden Sie sich kostenlos an, dann deckt ein Wortpaket den Rest ab."
     },
     "needs": {
-      "title": "Nicht genügend Guthaben",
+      "title": "Nicht genügend Credits",
       "body": "{known, select, yes {{credits, plural, one {Dieser Auftrag benötigt # Credit ({pages}), und Ihr Konto verfügt über {amount}. Es wurde nichts berechnet.} other {Dieser Auftrag benötigt # Credits ({pages}) und Ihr Konto verfügt über {amount}. Es wurde nichts berechnet.}}} other {Für diesen Auftrag benötigen Sie mehr Credits, als Ihr Konto hat. Es wurde nichts berechnet.}}",
       "see": "Übersetzung ansehen",
       "translateNow": "Jetzt übersetzen"
@@ -470,14 +470,14 @@
     "sentBody": "{minutes, plural, one {Wir haben einen Link an {email} gesendet. Klicken Sie innerhalb von # Minute darauf: Die Übersetzung der gesamten Datei beginnt, und wir senden Ihnen die Dateien per E-Mail, sobald sie fertig sind.} other {Wir haben einen Link an {email} gesendet. Klicken Sie innerhalb von # Minuten darauf: Die Übersetzung der gesamten Datei beginnt, und wir senden Ihnen die Dateien per E-Mail, sobald sie fertig sind.}}",
     "emailLabel": "Ihre E-Mail",
     "noCard": "Keine Karte, kein Passwort. Wir senden Ihnen einen Link per E-Mail.",
-    "stickyLabel": "Übersetzen Sie die gesamte Datei"
+    "stickyLabel": "Ganze Datei übersetzen"
   },
   "packs": {
     "covers": "Deckt diese Datei ab",
     "pages": "({about})",
     "opening": "Wird geöffnet …",
     "buyFor": "Für {price} kaufen",
-    "howCredits": "{languages, plural, one {Einmal bezahlen, kein Abonnement. Ein Credit entspricht einem Quellwort in einer Sprache. Eine Datei mit {file, number} Wörtern, die in # Sprache übersetzt wird, verbraucht also {credits, number}.} other {Einmal bezahlen, kein Abonnement. Ein Credit entspricht einem Ausgangswort in einer Sprache. Eine Datei mit {file, number} Wörtern, die in # Sprachen übersetzt wird, verbraucht also {credits, number}.}}",
+    "howCredits": "{languages, plural, one {Einmal bezahlen, kein Abonnement. Ein Credit entspricht einem Ausgangswort in einer Sprache. Eine Datei mit {file, number} Wörtern, die in # Sprache übersetzt wird, verbraucht also {credits, number}.} other {Einmal bezahlen, kein Abonnement. Ein Credit entspricht einem Ausgangswort in einer Sprache. Eine Datei mit {file, number} Wörtern, die in # Sprachen übersetzt wird, verbraucht also {credits, number}.}}",
     "byEmail": "Der Online-Kauf ist bald verfügbar. Bis dahin öffnet ein Paket eine E-Mail an <a>{email}</a>, und wir schreiben die Wörter Ihrem Konto gut."
   },
   "pricing": {
@@ -485,32 +485,32 @@
     "intro": "Übersetzen Sie ganze Dokumente in so viele Sprachen, wie Sie möchten. Sie behalten das PDF mit beibehaltenem Design, die Word-Datei und den von Ihnen gewählten Ton.",
     "balance": "{words, plural, one {<b>Sie haben # Wort</b>{hasPages, select, yes {<muted> ({about})</muted>} other {}}.} other {<b>Sie haben # Wörter</b>{hasPages, select, yes {<muted> ({about})</muted>} other {}}.}}",
     "newHereBody": "Das sind {amount}, bevor Sie etwas kaufen.",
-    "signUp": "Registrieren Sie sich",
+    "signUp": "Registrieren",
     "freeDaily": "Jeden Tag kostenlos: ein Dokument mit bis zu {amount}."
   },
   "thanks": {
     "notFound": "Wir konnten diese Zahlung nicht finden.",
     "lateTitle": "Ihre Zahlung wurde erfolgreich verarbeitet",
-    "lateBody": "Es dauert länger als gewöhnlich, bis die Wörter Ihrem Konto gutgeschrieben werden. Antworten Sie auf die E-Mail mit der Quittung, und jemand fügt sie hinzu.",
+    "lateBody": "Es dauert länger als gewöhnlich, bis die Wörter Ihrem Konto gutgeschrieben werden. Antworten Sie auf die E-Mail mit der Quittung, und eine Person aus unserem Team schreibt sie Ihnen gut.",
     "adding": "Ihre Wörter werden hinzugefügt …",
-    "paid": "Kostenpflichtig",
+    "paid": "Bezahlt",
     "inAccount": "{words, plural, one {{amount} befindet sich auf Ihrem Konto} other {{amount} befinden sich auf Ihrem Konto}}",
     "signedInAs": "Angemeldet als {email}.",
     "translateMine": "Meine Datei jetzt übersetzen",
     "translateOne": "Ein Dokument übersetzen",
     "hasAccount": "{email} hat bereits ein Konto. Melden Sie sich damit an, um die Wörter zu nutzen.",
     "linkSent": "Wir haben einen Anmeldelink an {email} gesendet.",
-    "sendLink": "Senden Sie mir einen Anmeldelink",
+    "sendLink": "Anmeldelink senden",
     "uploadAgain": "Laden Sie die Datei erneut hoch, um sie zu übersetzen."
   },
   "login": {
     "title": "Anmelden oder registrieren",
     "intro": "Kein Passwort. Wir senden Ihnen per E-Mail einen Link, mit dem Sie sich anmelden oder ein Konto erstellen können.",
-    "expired": "Dieser Link ist abgelaufen oder wurde bereits verwendet. Fordern Sie ein neues an.",
+    "expired": "Dieser Link ist abgelaufen oder wurde bereits verwendet. Fordern Sie einen neuen an.",
     "newHereBody": "Das sind {words}, die Ihrem Konto gutgeschrieben werden, sobald Sie auf den Link klicken.",
-    "sentBody": "{minutes, plural, one {Wir haben einen Link an {email} gesendet. Es funktioniert # Minute lang.} other {Wir haben einen Link an {email} gesendet. Es funktioniert # Minuten lang.}}",
-    "sentCredit": "Neues Konto? Klicken Sie darauf, und Ihre {amount} Credits sind bereit: {words}.",
-    "submit": "Senden Sie mir einen Link per E-Mail"
+    "sentBody": "{minutes, plural, one {Wir haben einen Link an {email} gesendet. Er ist # Minute lang gültig.} other {Wir haben einen Link an {email} gesendet. Er ist # Minuten lang gültig.}}",
+    "sentCredit": "Neues Konto? Klicken Sie darauf, und Ihr Guthaben von {amount} ist bereit: {words}.",
+    "submit": "Link per E-Mail senden"
   },
   "account": {
     "signInFirst": "<a>Melden Sie sich an</a>, um Ihr Konto zu sehen.",
@@ -519,7 +519,7 @@
     "creditRule": "Ein Credit entspricht einem Ausgangswort in einer Sprache.",
     "history": "Verlauf",
     "kind": {
-      "purchase": "Kaufen",
+      "purchase": "Kauf",
       "charge": "Übersetzung",
       "refund": "Rückerstattung",
       "grant": "Hinzugefügt von wxrks",
@@ -536,7 +536,7 @@
       "failed": "Gestoppt",
       "cancelled": "Abgebrochen",
       "over_free_limit": "Bereit zum Übersetzen",
-      "needs_credits": "Benötigt Guthaben",
+      "needs_credits": "Credits benötigt",
       "no_text": "Kein Text gefunden"
     }
   },
@@ -545,13 +545,13 @@
     "upTitle": "Schön, dass es geklappt hat. Vielen Dank.",
     "downTitle": "Leider hat es nicht funktioniert. Vielen Dank, dass Sie uns Bescheid gegeben haben.",
     "up": "Es hat funktioniert",
-    "down": "Etwas stimmte nicht.",
+    "down": "Etwas stimmte nicht",
     "thanks": "Verstanden. Eine Person liest jede Notiz.",
     "upLabel": "Gibt es etwas, das wir wissen sollten? (optional)",
     "downLabel": "Was ist schiefgelaufen? (optional)"
   },
   "activity": {
-    "pill": "{words, plural, one {<b># Wort</b> übersetzt von {from} nach {to}{when, select, moments { · vor wenigen Augenblicken} minutes { · vor ein paar Minuten} today { · heute früher} other {}}} other {<b># Wörter</b> aus dem {from} ins {to} übersetzt{when, select, moments { · vor wenigen Augenblicken} minutes { · vor ein paar Minuten} today { · heute früher} other {}}}}",
+    "pill": "{words, plural, one {<b># Wort</b> übersetzt von {from} nach {to}{when, select, moments { · vor wenigen Augenblicken} minutes { · vor ein paar Minuten} today { · heute} other {}}} other {<b># Wörter</b> übersetzt von {from} nach {to}{when, select, moments { · vor wenigen Augenblicken} minutes { · vor ein paar Minuten} today { · heute} other {}}}}",
     "close": "Schließen"
   }
 }

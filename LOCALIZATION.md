@@ -59,9 +59,10 @@ when a decision changes.
   sitemap lists every public language version with its alternates; a language that isn't public
   yet renders for reviewers with `noindex` (see Review). robots.txt keeps the private pages out in
   every language.
-- The visitor's choice is the `wx_locale` cookie (a year). Addresses without a prefix (links in
-  emails, Stripe's return, sign-in links) open in the saved language. Visiting a prefixed page
-  saves it; picking English in the switcher saves English.
+- The visitor's choice is the `wx_locale` cookie (a year). App addresses without a prefix (links
+  in emails, Stripe's return, sign-in links) open in the saved language. The landing pages (`/`,
+  `/pdf`, `/documents`) never move: their address names the language, so `/` is always English.
+  Visiting a prefixed page saves it; picking English in the switcher saves English.
 - The switcher is in the footer of every page: each public language in its own name, plus the
   one on screen, linking to the same page (query string kept), so a picked file or typed email
   stays. With only English public there is nothing to switch to, so no switcher.
@@ -243,6 +244,8 @@ Decide, then update the glossary and the files.
   every language waits behind the review gate (`"public"` in `_languages.json`).
 - 2026-12-02: German public (`"public": ["en", "de"]`) after Claude Code's proofread, before a
   German speaker's review (Review, Status).
+- 2026-12-10: the landing pages follow their address only. A saved German choice had moved
+  translate.wxrks.com/ to /de/ for anyone who had once opened a German page.
 - 2026-11-27: a message never depends on a translator note to come out right, because machine
   translation doesn't read `_context.json`. The language suggestion names the language through
   `{language}` ("This page is also available in {language}."), filled with the language's own name.

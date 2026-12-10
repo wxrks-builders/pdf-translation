@@ -43,11 +43,17 @@ export function useNavigate() {
   return (to, options) => (typeof to === "number" ? navigate(to) : navigate(withLocale(to, locale), options));
 }
 
-// Before the first render: an address without a language prefix (a link in an email, Stripe's
-// return) opens in the language the visitor chose before. Returns the language to start in.
+// The landing pages exist at their own address in every language (server/seo.js, PAGES), so
+// their address alone names the language: translate.wxrks.com/ is English, /de/ is German.
+const LANDING = new Set(["/", "/pdf", "/documents"]);
+
+// Before the first render: an app address without a language prefix (a link in an email,
+// Stripe's return) opens in the language the visitor chose before. A landing page never moves.
+// Returns the language to start in.
 export function startingLocale() {
   const { locale, path } = splitLocale(window.location.pathname);
   if (locale !== DEFAULT_LOCALE) return locale;
+  if (LANDING.has(path.replace(/\/+$/, "") || "/")) return DEFAULT_LOCALE;
   const saved = savedLocale();
   if (!saved || saved === DEFAULT_LOCALE) return DEFAULT_LOCALE;
   const { search, hash } = window.location;

@@ -61,6 +61,26 @@ Approving a project makes wxrks create one *task* per work unit. Tasks run on th
 
 The settings that work, in the unit's **Translation & Editor Settings**: Pre-translation from **Context Sensitive** and **Machine translation** only; **Translation memory** off, and no translation memory linked to the unit, so an upload is never matched against, or saved into, a TM; **Auto confirm pre-translated segments** on; **Complete task once all segments are confirmed** on. With that, a raw PDF went from upload to `DELIVERED` DOCX in 27s with no pipeline and no person (spike 6). Turning AI on alone is not enough — without auto-confirm the task still waits for a linguist. If jobs ever stall, diagnose with `GET /api/v3/task?projectUuid=…` — unassigned PENDING tasks mean org-unit config, not app code.
 
+## Your own copy, with a client's translation memory and glossary
+
+This is for an agency or a team that runs its own copy for people it knows, one client per copy. It is not a setting for a page open to the public. A memory linked to a unit is read for every upload that reaches that unit, which is why the settings above keep it off for a public page.
+
+Tested on 2026-12-15 through an unchanged copy, with a one-page PDF of our own text, English into Spanish and Brazilian Portuguese, six runs. The unit it pointed at was set up like this:
+
+1. **A unit for the client**, with the automation above: Context Sensitive, Machine translation, Auto confirm pre-translated segments, Complete task once all segments are confirmed.
+2. **Translation memory on as a pre-translation source, and exact matches prioritized.** In the unit's translation settings these are `translateWithTm` and `prioritize100And101TmMatches` (`PUT /api/v3/translation-settings/client/{unit}`). With the first alone, sentences the memory held came back as the memory had them in 14 of 32 places, and the result changed from run to run. With both, in 64 of 64, in the Word file and in the design-kept PDF.
+3. **The client's memory linked to the unit as a default** (`POST /api/v3/client/translation-memory/{memory}?orgUnitUuids={unit}` with `isDefault: true`). We linked it with read and write on. The automatic jobs wrote nothing to it in six runs. The platform saves to a memory what a person confirms in its editor.
+4. **The client's glossary linked to the unit as a default glossary** (`POST /api/v3/glossary/{glossary}/org-unit-settings` with `settings.isDefault: true`). Linked without being a default, it was not applied: 0 of 3 terms. As a default, 3 of 3 in every file.
+5. **Names that never get translated** go in the glossary with the same text as their translation in each target language. Marked do-not-translate on the source term alone, the name was translated.
+6. **The copy pointed at the unit** with `WXRKS_PAID_ORG_UNIT_UUID` (signed-in visitors) and `WXRKS_FREE_ORG_UNIT_UUID` (guests; it falls back to the first when unset).
+
+What to expect:
+
+- A sentence the memory holds comes back as the memory has it. A sentence close to one is translated again, and follows the memory's wording only sometimes: 1 of 3 in Spanish and 0 of 3 in Portuguese once exact matches were prioritized.
+- An entry added to the memory is used by the next upload: 2 of 2, in both languages and both files.
+- The Confidence Score does not read the glossary. It marked an approved term and a kept name as problems. `CONFIDENCE_SCORE=off` leaves the score out.
+- One copy reads two units at most, one for guests and one for signed-in visitors (`orgUnitFor` in `server/routes/jobs.js`). Every later step reads the unit saved on the job, so serving several clients from one copy means changing that function to choose the unit by account. Until then, give each client their own copy, so one client's memory is never read for another's file.
+
 ## Spikes
 
 `spikes/` holds the live verification scripts run before the app was built (`node spikes/01-….js`). Each file's header comment records its verdict. `spikes/lib/wxrksMin.js` is a standalone client for experiments.

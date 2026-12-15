@@ -65,21 +65,25 @@ The settings that work, in the unit's **Translation & Editor Settings**: Pre-tra
 
 This is for an agency or a team that runs its own copy for people it knows, one client per copy. It is not a setting for a page open to the public. A memory linked to a unit is read for every upload that reaches that unit, which is why the settings above keep it off for a public page.
 
-Tested on 2026-12-15 through an unchanged copy, with a one-page PDF of our own text, English into Spanish and Brazilian Portuguese, six runs. The unit it pointed at was set up like this:
+Set the unit up in six steps:
 
-1. **A unit for the client**, with the automation above: Context Sensitive, Machine translation, Auto confirm pre-translated segments, Complete task once all segments are confirmed.
-2. **Translation memory on as a pre-translation source, and exact matches prioritized.** In the unit's translation settings these are `translateWithTm` and `prioritize100And101TmMatches` (`PUT /api/v3/translation-settings/client/{unit}`). With the first alone, sentences the memory held came back as the memory had them in 14 of 32 places, and the result changed from run to run. With both, in 64 of 64, in the Word file and in the design-kept PDF.
-3. **The client's memory linked to the unit as a default** (`POST /api/v3/client/translation-memory/{memory}?orgUnitUuids={unit}` with `isDefault: true`). We linked it with read and write on. The automatic jobs wrote nothing to it in six runs. The platform saves to a memory what a person confirms in its editor.
-4. **The client's glossary linked to the unit as a default glossary** (`POST /api/v3/glossary/{glossary}/org-unit-settings` with `settings.isDefault: true`). Linked without being a default, it was not applied: 0 of 3 terms. As a default, 3 of 3 in every file.
-5. **Names that never get translated** go in the glossary with the same text as their translation in each target language. Marked do-not-translate on the source term alone, the name was translated.
-6. **The copy pointed at the unit** with `WXRKS_PAID_ORG_UNIT_UUID` (signed-in visitors) and `WXRKS_FREE_ORG_UNIT_UUID` (guests; it falls back to the first when unset).
+1. **Create a unit for the client**, with the automation above: Context Sensitive, Machine translation, Auto confirm pre-translated segments, Complete task once all segments are confirmed.
+2. **Turn translation memory on as a pre-translation source, and prioritize exact matches.** In the unit's translation settings these are `translateWithTm` and `prioritize100And101TmMatches` (`PUT /api/v3/translation-settings/client/{unit}`). Set both.
+3. **Link the client's memory to the unit as a default** (`POST /api/v3/client/translation-memory/{memory}?orgUnitUuids={unit}` with `isDefault: true`).
+4. **Link the client's glossary to the unit as a default glossary** (`POST /api/v3/glossary/{glossary}/org-unit-settings` with `settings.isDefault: true`), so every new project starts with it.
+5. **Enter the names that never get translated in the glossary, with the same text as their translation** in each target language.
+6. **Point the copy at the unit** with `WXRKS_PAID_ORG_UNIT_UUID` (signed-in visitors) and `WXRKS_FREE_ORG_UNIT_UUID` (guests; it falls back to the first when unset), and set `CONFIDENCE_SCORE=off` for a copy that uses a glossary.
 
-What to expect:
+Tested on 2026-12-15 through an unchanged copy set up this way, with a one-page PDF of our own text, English into Spanish and Brazilian Portuguese:
 
-- A sentence the memory holds comes back as the memory has it. A sentence close to one is translated again, and follows the memory's wording only sometimes: 1 of 3 in Spanish and 0 of 3 in Portuguese once exact matches were prioritized.
+- Sentences the memory held came back as the memory had them in 64 of 64 places, in the Word file and in the design-kept PDF.
+- Glossary terms were used in 3 of 3 places in every file, and the names stayed as written.
 - An entry added to the memory is used by the next upload: 2 of 2, in both languages and both files.
-- The Confidence Score does not read the glossary. It marked an approved term and a kept name as problems. `CONFIDENCE_SCORE=off` leaves the score out.
-- One copy reads two units at most, one for guests and one for signed-in visitors (`orgUnitFor` in `server/routes/jobs.js`). Every later step reads the unit saved on the job, so serving several clients from one copy means changing that function to choose the unit by account. Until then, give each client their own copy, so one client's memory is never read for another's file.
+- A sentence close to one in the memory is translated again.
+
+The memory grows from translations a person confirms in the wxrks editor, imports, or confirms in bulk.
+
+One copy reads two units at most, one for guests and one for signed-in visitors (`orgUnitFor` in `server/routes/jobs.js`). Every later step reads the unit saved on the job, so serving several clients from one copy means changing that function to choose the unit by account. Until then, give each client their own copy, so one client's memory is never read for another's file.
 
 ## Spikes
 

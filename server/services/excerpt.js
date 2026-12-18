@@ -35,6 +35,7 @@ async function start(parentId, maxWords) {
       targetLocales: parent.target_locales,
       orgUnitUuid: parent.org_unit_uuid,
       tone: parent.tone,
+      engine: parent.engine, // the sample is made the way the whole file would be
       excerptOf: parent.id,
       excerptPages: cut.pages,
       excerptFirstPage: cut.firstPage,

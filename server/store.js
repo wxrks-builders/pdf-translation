@@ -180,13 +180,13 @@ async function refundForJob(jobId) {
 
 // --- jobs ---
 
-async function createJob({ userId, anonCookieId, tier, sourceLocale, targetLocales, orgUnitUuid, tone, excerptOf, excerptPages, excerptFirstPage, excerptTotalPages, clientIp, welcomeEligible }) {
+async function createJob({ userId, anonCookieId, tier, sourceLocale, targetLocales, orgUnitUuid, tone, excerptOf, excerptPages, excerptFirstPage, excerptTotalPages, clientIp, welcomeEligible, engine }) {
   const id = newJobId();
   const row = db
     .prepare(
       `INSERT INTO jobs (id, user_id, anon_cookie_id, tier, status, source_locale, target_locales, org_unit_uuid, timeline,
-                         tone, excerpt_of, excerpt_pages, excerpt_first_page, excerpt_total_pages, client_ip, welcome_eligible)
-       VALUES (?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`
+                         tone, excerpt_of, excerpt_pages, excerpt_first_page, excerpt_total_pages, client_ip, welcome_eligible, engine)
+       VALUES (?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`
     )
     .get(
       id,
@@ -195,7 +195,7 @@ async function createJob({ userId, anonCookieId, tier, sourceLocale, targetLocal
       tier,
       sourceLocale,
       JSON.stringify(targetLocales),
-      orgUnitUuid,
+      orgUnitUuid || null, // the direct engine has no wxrks org unit
       JSON.stringify([{ at: nowIso(), event: "created" }]),
       tone ? JSON.stringify(tone) : null,
       excerptOf || null,
@@ -203,7 +203,8 @@ async function createJob({ userId, anonCookieId, tier, sourceLocale, targetLocal
       excerptFirstPage || null,
       excerptTotalPages || null,
       clientIp || null,
-      welcomeEligible ? 1 : 0
+      welcomeEligible ? 1 : 0,
+      engine || "wxrks"
     );
   return parseJob(row);
 }

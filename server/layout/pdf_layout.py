@@ -5,10 +5,12 @@ source text is removed by redaction (text only — images and vector art untouch
 translation is drawn back on the original baselines, in the original colors, in a substitute
 font, shrunk to fit. Proven on spike 7 (spikes/07-inplace-pdf.py has the verdict and the cases).
 
-  pdf_layout.py extract <in.pdf> <out_dir> [max_pages]
-      → out_dir/units.json (layout) + out_dir/segments.json ({id: source text}, sent to wxrks).
-        max_pages defaults to LAYOUT_MAX_PAGES; a PDF the converter can't read is extracted
-        with a higher one, since this is then the only way its text gets translated.
+  pdf_layout.py extract <in.pdf> <out_dir> [max_pages] [--scans]
+      → out_dir/units.json (layout) + out_dir/segments.json ({id: source text}, the text to
+        translate). max_pages defaults to LAYOUT_MAX_PAGES; a PDF the converter can't read is
+        extracted with a higher one, since this is then the only way its text gets translated.
+        A scan is refused (exit 5) unless --scans is given: then its OCR text is read like any
+        other, and units.json says "scan": true so nobody rebuilds a design-kept PDF from it.
   pdf_layout.py rebuild <in.pdf> <units.json> <translated.json> <out_dir> [--no-images]
       → out_dir/design.pdf (live text) + out_dir/images.pdf (one picture per page; left out
         with --no-images, which a long document gets: its pictures would run to tens of MB)
@@ -237,12 +239,13 @@ def page_lines(page):
     return out
 
 
-def extract(pdf, out_dir, max_pages=MAX_PAGES):
+def extract(pdf, out_dir, max_pages=MAX_PAGES, scans=False):
     doc = pymupdf.open(pdf)
     if len(doc) > max_pages:
         print(f"{len(doc)} pages > {max_pages}", file=sys.stderr)
         sys.exit(4)
-    if any(base_font(f[3]).startswith(OCR_FONTS) for page in doc for f in page.get_fonts(full=True)):
+    scan = any(base_font(f[3]).startswith(OCR_FONTS) for page in doc for f in page.get_fonts(full=True))
+    if scan and not scans:
         raise Scanned("the text is an OCR layer over scanned pages")
     units = []
     for pno, page in enumerate(doc):
@@ -297,11 +300,11 @@ def extract(pdf, out_dir, max_pages=MAX_PAGES):
             })
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "units.json").write_text(json.dumps({"units": units, "pages": len(doc)}))
+    (out / "units.json").write_text(json.dumps({"units": units, "pages": len(doc), "scan": scan}))
     segments = {u["id"]: u["text"] for u in units if u["translate"]}
     (out / "segments.json").write_text(json.dumps(segments, ensure_ascii=False, indent=1))
     print(json.dumps({"pages": len(doc), "units": len(units), "segments": len(segments),
-                      "words": sum(len(t.split()) for t in segments.values())}))
+                      "words": sum(len(t.split()) for t in segments.values()), "scan": scan}))
 
 
 # --- rebuild ---
@@ -765,8 +768,9 @@ def ocr(pdf, out_path, languages):
 if __name__ == "__main__":
     args = sys.argv[1:]
     try:
-        if args[:1] == ["extract"] and len(args) in (3, 4):
-            extract(args[1], args[2], *(int(a) for a in args[3:]))
+        if args[:1] == ["extract"] and len(args) in (3, 4, 5):
+            scans = "--scans" in args[3:]
+            extract(args[1], args[2], *(int(a) for a in args[3:] if a != "--scans"), scans=scans)
         elif args[:1] == ["rebuild"] and (len(args) == 5 or (len(args) == 6 and args[5] == "--no-images")):
             rebuild(args[1], args[2], args[3], args[4], images=len(args) == 5)
         elif args[:1] == ["preview"] and len(args) in (3, 4):

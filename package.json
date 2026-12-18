@@ -2,7 +2,7 @@
   "name": "doctranslate",
   "version": "0.1.0",
   "private": true,
-  "description": "Upload documents, download translations — powered by the wxrks API",
+  "description": "Upload documents, download translations \u2014 powered by the wxrks API",
   "main": "server/index.js",
   "engines": {
     "node": ">=18"
@@ -12,9 +12,11 @@
     "dev": "nodemon server/index.js",
     "install:all": "npm install && npm install --prefix client",
     "client:dev": "npm run dev --prefix client",
-    "client:build": "npm run build --prefix client"
+    "client:build": "npm run build --prefix client",
+    "test": "node --test server/test/*.test.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "adm-zip": "^0.5.14",
     "axios": "^1.7.7",
     "better-sqlite3": "^11.5.0",

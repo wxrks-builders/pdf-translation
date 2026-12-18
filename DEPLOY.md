@@ -49,6 +49,8 @@ Optional, for the CRM (without them, events wait in the `crm_outbox` table and g
 
 Optional: `ADMIN_EMAILS` (who sees /admin and gets the daily digest), `DIGEST_RELAY_URL` and `DIGEST_RELAY_SECRET` (the new people to a relay webhook that checks the `x-relay-secret` header), `SLACK_DIGEST_TOKEN` and `SLACK_DIGEST_USER` (the digest as a Slack DM; without either it goes by email), `DIGEST_HOUR` (8) and `DIGEST_TZ` (America/Toronto). Also optional, with their defaults: `CONFIDENCE_SCORE` (on; `off` skips the Smells run after delivery), `MARKETPLACE_URL` (`https://marketplace.wxrks.com`, where reviewer suggestions come from), `TESSDATA_PREFIX` (`/opt/tessdata` in the image, the OCR models for scanned PDFs).
 
+**Translating without wxrks.** Set `TRANSLATION_ENGINE=direct` and `ANTHROPIC_API_KEY`, and the app reads PDFs itself and sends their text to a Claude model: none of the `WXRKS_*` variables are needed, the language list is the app's own, and the upload form offers PDF only. Optional: `TRANSLATION_MODEL` (default `claude-opus-5-5`), `TRANSLATION_EFFORT` (`low`), `TRANSLATION_CONCURRENCY` (4). The server won't start on this engine without a key. Jobs already running on wxrks finish on wxrks, so keep the `WXRKS_*` variables until they have. To go back, set `TRANSLATION_ENGINE=wxrks` (or remove it) and restart. README, "Two engines", has what each one gives.
+
 ### 4. Restart and verify
 Restart the app after setting the vars. Then:
 
@@ -74,5 +76,6 @@ In the wxrks dashboard, add a webhook pointing at `<APP_BASE_URL>/api/webhooks/w
 | Proxy returns 502/503 | No healthy container — the Docker build failed or the app is crash-looping. Read the container log. |
 | Data gone after redeploy | The `/var/data` persistent volume isn't mounted — the SQLite file lived in the container layer. |
 | Login returns an error | Mailgun vars not set (production has no dev fallback). |
-| Language pickers empty | Bad `WXRKS_ACCESS_KEY`/`WXRKS_SECRET`. |
+| Language pickers empty | Bad `WXRKS_ACCESS_KEY`/`WXRKS_SECRET` (wxrks engine only; the direct engine has its own list). |
+| Every job fails right after "Translating" on the direct engine | The job's error names the cause: the key (`ANTHROPIC_API_KEY`), the model name (`TRANSLATION_MODEL`), or the rate limit. A busy model is retried by the poller for up to two hours. |
 | Upload rejected at 413 | File over `MAX_UPLOAD_MB` (25 default). |

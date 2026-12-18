@@ -9,13 +9,14 @@ const layout = require("../services/layout");
 const leads = require("../services/leads");
 const email = require("../services/email");
 const tone = require("../services/tone");
+const engine = require("../services/engine");
 const marketplace = require("../services/marketplace");
 const events = require("../services/events");
 const feedback = require("../services/feedback");
 const { estimateFor } = require("../services/estimate");
 const { canSeeJob, isUnlocked } = require("../services/access");
 const { createRateLimiter } = require("../middleware/rateLimit");
-const { buildWxrksFilename, extensionAllowed, findTruncationCollision, ALLOWED_EXTENSIONS } = require("../services/filenames");
+const { buildWxrksFilename, extensionAllowed, findTruncationCollision } = require("../services/filenames");
 const { optionalSession } = require("../middleware/auth");
 
 const router = express.Router();
@@ -166,9 +167,11 @@ router.post("/", optionalSession, freeTier.anonCookie, upload.array("files"), as
     return res.status(400).json({ error: "target_equals_source" });
   }
 
+  // The engine new jobs use decides what it can read: the direct engine reads PDFs only.
+  const jobEngine = engine.current();
   for (const f of files) {
-    if (!extensionAllowed(f.originalname)) {
-      return res.status(400).json({ error: "unsupported_file_type", file: f.originalname, allowed: ALLOWED_EXTENSIONS });
+    if (!extensionAllowed(f.originalname) || !engine.accepts(jobEngine, f.originalname)) {
+      return res.status(400).json({ error: "unsupported_file_type", file: f.originalname, allowed: engine.extensions(jobEngine) });
     }
   }
 
@@ -191,6 +194,7 @@ router.post("/", optionalSession, freeTier.anonCookie, upload.array("files"), as
     orgUnitUuid: orgUnitFor(tier),
     tone: tone.parse(req.body),
     clientIp: req.ip,
+    engine: jobEngine,
   });
   // Signed in: the files go to the account's address when ready (services/leads.js), and the
   // progress page's card says so, as for a file continued after the email link (rerun below).
@@ -335,6 +339,11 @@ router.post("/:id/rerun", optionalSession, freeTier.anonCookie, async (req, res)
     if (!content?.length) return res.status(410).json({ error: "expired", message: "This file was deleted after 30 days. Upload it again." });
     contents.push(content);
   }
+  // A kept wxrks project continues on wxrks. Anything else starts again on the engine in use
+  // now, unless that one can't read these files (a Word file, with the direct engine switched
+  // on since): then on the engine the file came in with.
+  const now = engine.current();
+  const paidEngine = adopt ? "wxrks" : files.every((f) => engine.accepts(now, f.original_filename)) ? now : job.engine;
   const paid = await store.createJob({
     userId: req.user.id,
     tier: "paid",
@@ -342,6 +351,7 @@ router.post("/:id/rerun", optionalSession, freeTier.anonCookie, async (req, res)
     targetLocales: job.target_locales,
     orgUnitUuid: orgUnitFor("paid"),
     tone: job.tone,
+    engine: paidEngine,
   });
   // The offer promised the complete file by email: the files email goes to the account's address.
   if (req.user.email) await store.updateJob(paid.id, { unlocked_email: req.user.email });

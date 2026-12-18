@@ -12,10 +12,12 @@ const wxrks = require("./wxrks");
 const layout = require("./layout");
 const pipeline = require("./pipeline");
 const leads = require("./leads");
-const tone = require("./tone");
 const crm = require("./crm");
 const confidence = require("./confidence");
 const docx = require("./docx");
+const delivery = require("./delivery");
+const direct = require("./direct");
+const engine = require("./engine");
 const reminders = require("./reminders");
 const retention = require("./retention");
 const { matchJobFile } = require("./filenames");
@@ -147,13 +149,8 @@ async function processTranslatingJob(job) {
   const deliverables = await store.listDeliverables(job.id);
   const translations = deliverables.filter((d) => d.variant === "translation").length;
   if (translations >= expected && expected > 0 && (await layoutSettled(job, jobFiles))) {
-    const delivered = await store.updateJob(job.id, { status: "delivered" });
-    await store.appendJobEvent(job.id, "delivered");
     console.log(`[poller] job ${job.id} delivered (${deliverables.length} files)`);
-    // The Confidence Score runs now; an email left while it was translating waits for it.
-    if (!(await confidence.start(delivered, leads.sendFilesIfRequested))) await leads.sendFilesIfRequested(delivered);
-    await tone.release(job.id); // both projects are done with the agent
-    await crm.recordTranslation(delivered);
+    await delivery.complete(job.id);
   } else if (Date.now() - new Date(job.created_at).getTime() > TRANSLATING_TIMEOUT_MS) {
     await pipeline.markJobFailed(job.id, new Error("translation timed out after 24h"));
   }
@@ -193,7 +190,9 @@ async function processLayout(job, jobFiles) {
         projectUuid: job.layout_project_uuid,
         wxrksFilename: wu.filename,
         files: [
-          file.reader_only && { variant: "translation", filename: `${base}.docx`, content: docx.build(units, translated, locale) },
+          // wu.targetLanguage, not `locale`: docx reads the language off the code ("fa_ir"), and
+          // the normalized one ("fair") hid a right-to-left language behind its region.
+          file.reader_only && { variant: "translation", filename: `${base}.docx`, content: docx.build(units, translated, wu.targetLanguage) },
           { variant: "pdf-design", filename: `${base} (design kept).pdf`, content: design },
           images && { variant: "pdf-images", filename: `${base} (page images).pdf`, content: images },
         ].filter(Boolean),
@@ -222,7 +221,7 @@ async function processLayout(job, jobFiles) {
           locale,
           projectUuid: job.layout_project_uuid,
           wxrksFilename: wu.filename,
-          files: [{ variant: "translation", filename: `${base}.docx`, content: docx.build(units || (await store.getJobFileLayoutUnits(file.id)), translated, locale) }],
+          files: [{ variant: "translation", filename: `${base}.docx`, content: docx.build(units || (await store.getJobFileLayoutUnits(file.id)), translated, wu.targetLanguage) }],
         });
       } else {
         await store.markProcessed(job.layout_project_uuid, wu.filename, locale);
@@ -254,7 +253,10 @@ async function tick() {
     pokedProjects.clear();
     for (const job of jobs) {
       try {
-        if (job.status === "approving") {
+        if (engine.isDirect(job)) {
+          // No wxrks project to ask: the translation runs in this process (services/direct.js).
+          direct.resume(job);
+        } else if (job.status === "approving") {
           if (Date.now() - new Date(job.updated_at).getTime() > APPROVING_RETRY_AGE_MS) {
             console.log(`[poller] job ${job.id} stuck approving — resuming`);
             await pipeline.resumeApproval(job);

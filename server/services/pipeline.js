@@ -9,6 +9,10 @@
  * once work units exist — upload → work units → analyze → gate → approve.
  * A job that fails its gate cancels the wxrks project before any approval,
  * which is what starts real translation work/cost.
+ *
+ * This file is the wxrks engine. A job whose engine is 'direct' (services/engine.js) runs
+ * through services/direct.js instead, from startPipeline below; failing and cancelling a job
+ * are the same for both and stay here.
  */
 const store = require("../store");
 const wxrks = require("./wxrks");
@@ -409,8 +413,24 @@ async function cancelJob(jobId) {
   return store.getJob(jobId);
 }
 
-function startPipeline(jobId) {
-  runPipeline(jobId).catch((err) => markJobFailed(jobId, err));
+// Each job runs on the engine it was created with.
+async function run(jobId) {
+  const job = await store.getJob(jobId);
+  return job?.engine === "direct" ? require("./direct").run(jobId) : runPipeline(jobId);
 }
 
-module.exports = { runPipeline, startPipeline, startResume, resumeApproval, markJobFailed, cancelJob, FREE_TIER_MAX_WORDS };
+function startPipeline(jobId) {
+  run(jobId).catch((err) => markJobFailed(jobId, err));
+}
+
+module.exports = {
+  runPipeline,
+  startPipeline,
+  startResume,
+  resumeApproval,
+  markJobFailed,
+  cancelJob,
+  setStatus,
+  readScannedPages,
+  FREE_TIER_MAX_WORDS,
+};

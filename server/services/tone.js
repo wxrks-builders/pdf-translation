@@ -74,6 +74,14 @@ function instructionsFor({ preset, note }) {
   return { ...base, userPrompt, guideline: null };
 }
 
+// The same tone as a sentence or two for the direct engine's translation model
+// (services/translator.js), which has no agent to configure. "" when the visitor chose none.
+function promptFor(chosen) {
+  if (!chosen) return "";
+  const i = instructionsFor(chosen);
+  return [`Domain: ${i.domain}. Audience: ${i.audience}. Formality: ${i.formality}. Tone: ${i.tone}.`, i.userPrompt].filter(Boolean).join(" ");
+}
+
 async function apply(jobId, project) {
   const job = await store.getJob(jobId);
   if (!job?.tone) return;
@@ -109,4 +117,4 @@ async function release(jobId) {
   }
 }
 
-module.exports = { PRESETS, NOTE_MAX, parse, instructionsFor, apply, release };
+module.exports = { PRESETS, NOTE_MAX, parse, instructionsFor, promptFor, apply, release };

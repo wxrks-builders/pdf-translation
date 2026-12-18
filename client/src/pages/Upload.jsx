@@ -49,10 +49,18 @@ export default function Upload() {
   const [error, setError] = useState(null);
   const [onlyFirstFile, setOnlyFirstFile] = useState(false);
   const [freeUsed, setFreeUsed] = useState(false);
+  const [accept, setAccept] = useState(ACCEPT);
   const inputRef = useRef(null);
 
   useEffect(() => {
-    api.languages().then((d) => setLanguages(d.languages)).catch(() => setError(t("upload.errors.languages")));
+    api
+      .languages()
+      .then((d) => {
+        setLanguages(d.languages);
+        // The file types the server's engine reads (PDF only without the wxrks platform).
+        if (d.fileTypes?.length) setAccept(d.fileTypes.join(","));
+      })
+      .catch(() => setError(t("upload.errors.languages")));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
@@ -132,7 +140,7 @@ export default function Upload() {
               <input
                 ref={inputRef}
                 type="file"
-                accept={ACCEPT}
+                accept={accept}
                 multiple={Boolean(user)}
                 className="hidden"
                 onChange={(e) => addFiles(e.target.files)}

@@ -152,6 +152,9 @@ async function migrate() {
   // 1 = wxrks can't read this PDF (no DOCX, or no words in it): the design-kept path is its whole
   // translation, and its Word file is built from that path's segments (services/docx.js).
   addColumn("job_files", "reader_only", "INTEGER");
+  // Which engine translates the job (services/engine.js): 'wxrks', or 'direct' for this app's
+  // own reader and a translation model. Jobs from before the switch are wxrks jobs.
+  addColumn("jobs", "engine", "TEXT NOT NULL DEFAULT 'wxrks'");
 
   // Free tier: downloads open once the visitor leaves an email (routes/jobs.js unlock). Jobs
   // from before the email step stay open.

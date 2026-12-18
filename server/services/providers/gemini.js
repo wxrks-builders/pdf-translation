@@ -23,8 +23,9 @@ const prices = {
   "gemini-3.6-flash": [1.5, 7.5],
 };
 
-// TRANSLATION_EFFORT → how long the model thinks before it writes.
-const LEVELS = { minimal: "MINIMAL", low: "LOW", medium: "MEDIUM", high: "HIGH" };
+// TRANSLATION_EFFORT → how long the model thinks before it writes. gemini-3.8-flash answers 400 to
+// MINIMAL (seen 2026-12-18), so the lowest level sent is LOW.
+const LEVELS = { minimal: "LOW", low: "LOW", medium: "MEDIUM", high: "HIGH" };
 // The model stopped because of what the text is, not because of a fault: asking again won't help.
 const REFUSALS = ["SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "LANGUAGE", "MODEL_ARMOR"];
 const RETRY_STATUS = [408, 429, 500, 502, 503, 504];
@@ -57,16 +58,21 @@ async function ask({ model, system, payload, schema, effort, maxTokens }) {
       thinkingConfig: { thinkingLevel: LEVELS[effort] || LEVELS.low },
     },
   };
+  // How long one answer may take: a minute, plus ten seconds per thousand characters sent. A
+  // call normally returns in seconds, but the first one after a quiet spell has taken 80 to 110
+  // seconds for two short sentences (seen 2026-12-18) while the next took two: so a call that
+  // hangs is dropped and asked again, which is quick.
+  const timeout = 60000 + body.contents[0].parts[0].text.length * 10;
   let res = null;
   for (let attempt = 1; ; attempt++) {
     try {
       res = await post(`${BASE}/models/${encodeURIComponent(model)}:generateContent`, body, {
         headers: { "x-goog-api-key": key(), "content-type": "application/json" },
-        timeout: 5 * 60 * 1000,
+        timeout,
       });
       break;
     } catch (err) {
-      // A busy or briefly unreachable service: wait 1, 2, 4 seconds and ask again.
+      // A busy, slow or briefly unreachable service: wait 1, 2, 4 seconds and ask again.
       if (attempt >= TRIES || !isTransient(err)) throw err;
       await pause(1000 * 2 ** (attempt - 1));
     }

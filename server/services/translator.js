@@ -1,6 +1,6 @@
 /**
  * The direct engine's translator (TRANSLATION_ENGINE=direct): the text blocks of one PDF go to a
- * Claude model and come back translated, block for block. The blocks are the ones
+ * translation model and come back translated, block for block. The blocks are the ones
  * pdf_layout.py extract reads ({id: text}), so the result drops straight into rebuild and into
  * the Word file (services/docx.js).
  *
@@ -8,18 +8,28 @@
  * the blocks just before and after it as context, and the answer is held to a JSON schema, so
  * a block can't come back merged, split or dropped without this file noticing.
  *
- *   ANTHROPIC_API_KEY        the key (read by the SDK)
- *   TRANSLATION_MODEL        default claude-opus-5-5; claude-sonnet-5-5 and claude-haiku-5-5 cost less
- *   TRANSLATION_EFFORT       low (default) | medium | high: how long the model thinks first
+ *   TRANSLATION_PROVIDER     gemini (default) or claude: who is asked (services/providers/)
+ *   TRANSLATION_MODEL        default gemini-3.8-flash, or claude-haiku-5-5 with claude
+ *   TRANSLATION_EFFORT       low (default) | minimal | medium | high: how long the model thinks first
  *   TRANSLATION_CONCURRENCY  requests at once for one document, default 4
+ *   TRANSLATION_PRICE_IN, TRANSLATION_PRICE_OUT
+ *                            US dollars per million tokens, for a model this file has no price for
  *
  * What leaves the server: the document's text, the two language names and the tone. Never the
  * file, its name, or anything about who uploaded it.
  */
-const Anthropic = require("@anthropic-ai/sdk");
+const PROVIDERS = { gemini: require("./providers/gemini"), claude: require("./providers/claude") };
 
-const MODEL = process.env.TRANSLATION_MODEL || "claude-opus-5-5";
-const EFFORT = process.env.TRANSLATION_EFFORT || "low";
+const PROVIDER = String(process.env.TRANSLATION_PROVIDER || "gemini").trim().toLowerCase();
+if (!PROVIDERS[PROVIDER]) throw new Error(`TRANSLATION_PROVIDER must be one of ${Object.keys(PROVIDERS).join(", ")} (got "${PROVIDER}")`);
+let provider = PROVIDERS[PROVIDER];
+// Tests put a stand-in in its place.
+function setProvider(fake) {
+  provider = fake || PROVIDERS[PROVIDER];
+}
+
+const MODEL = process.env.TRANSLATION_MODEL || provider.defaultModel;
+const EFFORT = String(process.env.TRANSLATION_EFFORT || "low").toLowerCase();
 const CONCURRENCY = Math.max(1, parseInt(process.env.TRANSLATION_CONCURRENCY || "4", 10));
 // One request: up to this much source text. Small enough that the answer fits MAX_TOKENS in any
 // language pair, large enough that a paragraph is read with its neighbours.
@@ -53,16 +63,6 @@ class TranslationError extends Error {
     super(message);
     this.permanent = permanent;
   }
-}
-
-let client = null;
-function getClient() {
-  if (!client) client = new Anthropic({ maxRetries: 4 }); // the SDK retries 429s, 5xx and dropped connections itself
-  return client;
-}
-// Tests pass their own.
-function setClient(fake) {
-  client = fake;
 }
 
 function systemPrompt({ source, target, style }) {
@@ -106,12 +106,12 @@ function chunk(entries, { maxChars = MAX_CHARS, maxBlocks = MAX_BLOCKS } = {}) {
 
 // The model's answer for these blocks → {id: text}, only for ids that were asked and came back
 // with text.
-function readAnswer(message, items) {
+function readAnswer(text, items) {
   const asked = new Set(items.map((i) => i.id));
   const out = {};
   let parsed = null;
   try {
-    parsed = JSON.parse(message.content.find((b) => b.type === "text")?.text || "");
+    parsed = JSON.parse(text || "");
   } catch {
     return out; // not JSON: every block counts as missing and is asked again
   }
@@ -122,37 +122,31 @@ function readAnswer(message, items) {
 }
 
 async function translateBlocks(items, around, ctx, depth = 0) {
-  const message = await getClient().beta.messages.create({
+  const answer = await provider.ask({
     model: MODEL,
-    max_tokens: MAX_TOKENS,
-    // If the model declines a text on safety grounds, the API tries its default fallback model
-    // inside the same call. On a model without one, the request simply runs as it is.
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
     system: ctx.system,
-    messages: [{ role: "user", content: JSON.stringify({ context_before: around.before, blocks: items, context_after: around.after }) }],
-    output_config: { effort: EFFORT, format: { type: "json_schema", schema: SCHEMA } },
+    payload: { context_before: around.before, blocks: items, context_after: around.after },
+    schema: SCHEMA,
+    effort: EFFORT,
+    maxTokens: MAX_TOKENS,
   });
   ctx.usage.requests += 1;
-  ctx.usage.inputTokens += message.usage?.input_tokens || 0;
-  ctx.usage.outputTokens += message.usage?.output_tokens || 0;
+  ctx.usage.inputTokens += answer.inputTokens || 0;
+  ctx.usage.outputTokens += answer.outputTokens || 0;
 
-  if (message.stop_reason === "refusal") {
-    throw new TranslationError("the translation model declined part of this document");
+  if (answer.stop === "refused") {
+    throw new TranslationError(`the translation model declined part of this document${answer.reason ? ` (${String(answer.reason).toLowerCase()})` : ""}`);
   }
-  const halves = () => {
-    const mid = Math.ceil(items.length / 2);
-    return [items.slice(0, mid), items.slice(mid)];
-  };
-  if (message.stop_reason === "max_tokens") {
+  if (answer.stop === "max_tokens") {
     // The answer ran out of room: ask for half as much, twice.
     if (items.length === 1) throw new TranslationError(`block ${items[0].id} is too long to translate in one piece`);
+    const mid = Math.ceil(items.length / 2);
     const out = {};
-    for (const half of halves()) Object.assign(out, await translateBlocks(half, around, ctx, depth));
+    for (const half of [items.slice(0, mid), items.slice(mid)]) Object.assign(out, await translateBlocks(half, around, ctx, depth));
     return out;
   }
 
-  const out = readAnswer(message, items);
+  const out = readAnswer(answer.text, items);
   const missing = items.filter((i) => !(i.id in out));
   if (missing.length) {
     if (depth >= MAX_DEPTH) throw new TranslationError(`${missing.length} text blocks came back without a translation`);
@@ -165,6 +159,7 @@ async function translateBlocks(items, around, ctx, depth = 0) {
  * segments: {id: text} in reading order. source, target: language names ("Portuguese (Brazil)").
  * style: a sentence or two on tone, or "".
  * → { translated: {id: text} for every id, model, usage: { requests, inputTokens, outputTokens } }
+ * A failure carries the usage up to that point (err.usage): those requests were paid for too.
  */
 async function translate({ segments, source, target, style = "" }) {
   const entries = Object.entries(segments)
@@ -191,36 +186,57 @@ async function translate({ segments, source, target, style = "" }) {
     }
   }
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, chunks.length) }, worker));
-  if (failed) throw failed;
+  if (failed) {
+    // The provider's own error stays as it is; ours wraps nothing.
+    const err = failed instanceof Error ? failed : new Error(String(failed));
+    err.usage = ctx.usage;
+    throw err;
+  }
   return { translated, model: MODEL, usage: ctx.usage };
+}
+
+// What a run cost, in US dollars, or null when this model's price isn't known.
+function price() {
+  const set = [process.env.TRANSLATION_PRICE_IN, process.env.TRANSLATION_PRICE_OUT].map((v) => (v === undefined || v === "" ? NaN : Number(v)));
+  if (set.every((v) => Number.isFinite(v) && v >= 0)) return set;
+  return provider.prices?.[MODEL] || null;
+}
+function cost(usage) {
+  const p = price();
+  if (!p) return null;
+  return ((usage.inputTokens || 0) * p[0] + (usage.outputTokens || 0) * p[1]) / 1e6;
 }
 
 // Worth trying again later: the service is busy or unreachable. Anything else (a bad key, a
 // model name that doesn't exist, a declined text) fails the same way next time.
 function isTransient(err) {
   if (err instanceof TranslationError) return !err.permanent;
-  if (err instanceof Anthropic.RateLimitError || err instanceof Anthropic.APIConnectionError) return true;
-  return err instanceof Anthropic.APIError && Number(err.status) >= 500;
+  return provider.isTransient(err);
 }
-
-// The SDK finds its key in the environment; these are the settings it reads.
-const hasCredentials = () =>
-  ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE", "ANTHROPIC_FEDERATION_RULE_ID"].some((name) => process.env[name]);
 
 // A line for the log and the job's error, without the request in it.
 function describe(err) {
   if (err instanceof TranslationError) return err.message;
-  if (err instanceof Anthropic.AnthropicError && !(err instanceof Anthropic.APIError)) {
-    return "the translation model has no key on this server (ANTHROPIC_API_KEY)";
-  }
-  if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) {
-    return "the translation model did not accept this server's key (ANTHROPIC_API_KEY)";
-  }
-  if (err instanceof Anthropic.NotFoundError) return `the translation model "${MODEL}" was not found (TRANSLATION_MODEL)`;
-  if (err instanceof Anthropic.RateLimitError) return "the translation model is over its rate limit";
-  if (err instanceof Anthropic.APIConnectionError) return "the translation model could not be reached";
-  if (err instanceof Anthropic.APIError) return `the translation model answered ${err.status}: ${String(err.message).slice(0, 200)}`;
-  return err?.message || String(err);
+  return provider.describe(err, MODEL);
 }
 
-module.exports = { MODEL, EFFORT, translate, chunk, systemPrompt, readAnswer, isTransient, describe, hasCredentials, setClient, TranslationError };
+const hasCredentials = () => provider.hasCredentials();
+const keyName = () => provider.keyName;
+
+module.exports = {
+  PROVIDER,
+  MODEL,
+  EFFORT,
+  translate,
+  chunk,
+  systemPrompt,
+  readAnswer,
+  price,
+  cost,
+  isTransient,
+  describe,
+  hasCredentials,
+  keyName,
+  setProvider,
+  TranslationError,
+};

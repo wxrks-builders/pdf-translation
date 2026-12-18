@@ -66,9 +66,15 @@ async function main() {
   const engine = require("./services/engine").current();
   if (engine === "direct") {
     const translator = require("./services/translator");
-    // Better not to start than to take uploads that can only fail.
-    if (!translator.hasCredentials()) throw new Error("TRANSLATION_ENGINE=direct needs a key for the translation model: set ANTHROPIC_API_KEY");
-    console.log(`[engine] new jobs use the direct engine (model ${translator.MODEL}, effort ${translator.EFFORT})`);
+    const spend = require("./services/spend");
+    // Better not to start than to take uploads that can only fail, or to run without the cap.
+    if (!translator.hasCredentials()) throw new Error(`TRANSLATION_ENGINE=direct needs a key for the translation model: set ${translator.keyName()}`);
+    spend.check();
+    const s = await spend.status();
+    console.log(
+      `[engine] new jobs use the direct engine (${translator.PROVIDER}, model ${translator.MODEL}, effort ${translator.EFFORT}); ` +
+        (s.cap > 0 ? `this month $${s.usd.toFixed(2)} of a $${s.cap} cap` : "no monthly cap")
+    );
   } else {
     console.log("[engine] new jobs use the wxrks engine");
   }

@@ -450,6 +450,20 @@ async function getDeliverable(id) {
   return db.prepare(`SELECT * FROM deliverables WHERE id = ?`).get(id) || null;
 }
 
+// --- the translation model's cost, by month (services/spend.js) ---
+
+async function addModelSpend(month, { requests, inputTokens, outputTokens, usd }) {
+  db.prepare(
+    `INSERT INTO model_spend (month, requests, input_tokens, output_tokens, usd) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(month) DO UPDATE SET requests = requests + excluded.requests, input_tokens = input_tokens + excluded.input_tokens,
+       output_tokens = output_tokens + excluded.output_tokens, usd = usd + excluded.usd`
+  ).run(month, requests || 0, inputTokens || 0, outputTokens || 0, usd || 0);
+}
+
+async function getModelSpend(month) {
+  return db.prepare(`SELECT * FROM model_spend WHERE month = ?`).get(month) || null;
+}
+
 // --- free tier ---
 
 // A released row (the document was never translated) doesn't use the day up, but only
@@ -797,6 +811,8 @@ async function listDeletedSince(sinceIso) {
 }
 
 module.exports = {
+  addModelSpend,
+  getModelSpend,
   SESSION_MAX_AGE_MS,
   LOGIN_TOKEN_TTL_MS,
   newId,

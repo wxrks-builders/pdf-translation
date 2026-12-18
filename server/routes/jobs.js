@@ -10,6 +10,7 @@ const leads = require("../services/leads");
 const email = require("../services/email");
 const tone = require("../services/tone");
 const engine = require("../services/engine");
+const spend = require("../services/spend");
 const marketplace = require("../services/marketplace");
 const events = require("../services/events");
 const feedback = require("../services/feedback");
@@ -38,6 +39,14 @@ function orgUnitFor(tier) {
 }
 
 const unlockLimiter = createRateLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
+
+// The direct engine's monthly cap on what the translation model may cost (services/spend.js):
+// once it is reached, nothing new is taken until the month turns.
+async function paused() {
+  const s = await spend.status();
+  if (s.reached) console.warn(`[spend] upload refused: the model has cost $${s.usd.toFixed(2)} in ${s.month}, and the cap is $${s.cap}`);
+  return s.reached;
+}
 
 // One page-1 preview per language: the first design-kept PDF.
 function previewsOf(deliverables) {
@@ -169,6 +178,7 @@ router.post("/", optionalSession, freeTier.anonCookie, upload.array("files"), as
 
   // The engine new jobs use decides what it can read: the direct engine reads PDFs only.
   const jobEngine = engine.current();
+  if (jobEngine === "direct" && (await paused())) return res.status(429).json({ error: "translation_paused" });
   for (const f of files) {
     if (!extensionAllowed(f.originalname) || !engine.accepts(jobEngine, f.originalname)) {
       return res.status(400).json({ error: "unsupported_file_type", file: f.originalname, allowed: engine.extensions(jobEngine) });
@@ -344,6 +354,7 @@ router.post("/:id/rerun", optionalSession, freeTier.anonCookie, async (req, res)
   // on since): then on the engine the file came in with.
   const now = engine.current();
   const paidEngine = adopt ? "wxrks" : files.every((f) => engine.accepts(now, f.original_filename)) ? now : job.engine;
+  if (paidEngine === "direct" && (await paused())) return res.status(429).json({ error: "translation_paused" });
   const paid = await store.createJob({
     userId: req.user.id,
     tier: "paid",

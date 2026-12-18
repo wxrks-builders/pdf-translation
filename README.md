@@ -41,8 +41,8 @@ This path is soft. If a PDF can't be read, needs a script the bundled fonts don'
 | | `wxrks` (default) | `direct` |
 |---|---|---|
 | Reads the file | the wxrks platform converts it to DOCX | this app, with PyMuPDF (`server/layout/pdf_layout.py`) |
-| Translates | wxrks AI pre-translation | a Claude model, called from `server/services/translator.js` |
-| Needs | a wxrks account (`WXRKS_*`) | an Anthropic API key (`ANTHROPIC_API_KEY`) |
+| Translates | wxrks AI pre-translation | a Gemini or Claude model, called from `server/services/translator.js` |
+| Needs | a wxrks account (`WXRKS_*`) | a Gemini API key on the paid tier (`GEMINI_API_KEY`), or an Anthropic one (`ANTHROPIC_API_KEY`) |
 | File types | every type the upload form offers | PDF only |
 | Word file | the platform's DOCX, with the layout | plain text in reading order, headings kept (`server/services/docx.js`) |
 | Design-kept PDF, page-image PDF | yes | yes |
@@ -51,9 +51,23 @@ This path is soft. If a PDF can't be read, needs a script the bundled fonts don'
 
 The direct engine is the path a PDF wxrks can't read already takes, with the translation step swapped: `server/services/direct.js` reads each PDF, counts its words, applies the same free limit and credits, sends the text blocks to the model, and builds the files. It writes the same statuses and timeline events, so the progress page, the emails and the digest don't know the difference. The translation runs in the server's own process; after a restart the poller hands unfinished jobs back.
 
-Only the document's text, the two language names and the chosen tone go to the model: never the file, its name, or who uploaded it. Say so in your privacy notice if you turn this engine on.
+Only the document's text, the two language names and the chosen tone go to the model: never the file, its name, or who uploaded it. Say so in your privacy notice if you turn this engine on. With Gemini, use a key on the paid tier: on the free tier Google uses what you send to improve its products.
 
-Settings for the direct engine: `ANTHROPIC_API_KEY`, `TRANSLATION_MODEL` (default `claude-opus-5-5`; `claude-sonnet-5-5` and `claude-haiku-5-5` cost less), `TRANSLATION_EFFORT` (`low`), `TRANSLATION_CONCURRENCY` (4). Each job's timeline ends with a `model_usage` event (requests, tokens in and out), which is what the job cost.
+Settings for the direct engine:
+
+| Variable | Default | |
+|---|---|---|
+| `TRANSLATION_PROVIDER` | `gemini` | or `claude` (`server/services/providers/`) |
+| `GEMINI_API_KEY` or `ANTHROPIC_API_KEY` | none | the provider's key; the server won't start on this engine without it |
+| `TRANSLATION_MODEL` | `gemini-3.8-flash`, or `claude-haiku-5-5` with `claude` | |
+| `TRANSLATION_EFFORT` | `low` | `minimal`, `low`, `medium` or `high`: how long the model thinks before it writes |
+| `TRANSLATION_CONCURRENCY` | `4` | requests at once for one document |
+| `TRANSLATION_MONTHLY_CAP_USD` | `50` | what the model may cost in a calendar month (UTC); `0` for no cap |
+| `TRANSLATION_PRICE_IN`, `TRANSLATION_PRICE_OUT` | the model's list price | US dollars per million tokens, for a model the provider file has no price for |
+
+**The cap.** Every request's tokens are priced and added to the month's total (`model_spend`). Once the total reaches the cap, new uploads get `translation_paused` until the month turns; jobs already accepted finish. Each job's timeline ends with a `model_usage` event (requests, tokens in and out, dollars), and the daily digest carries the month's total. A cap needs a price: with a model the provider file doesn't know, set the two price variables or the server won't start.
+
+Gemini is called over HTTPS with the key in a header, without Google's SDK, which needs Node 22 (the image runs Node 20). Claude goes through Anthropic's SDK.
 
 Tests: `npm test`. The end-to-end one runs real PDFs through PyMuPDF with a stand-in for the model, and skips itself when `LAYOUT_PYTHON` has no PyMuPDF.
 

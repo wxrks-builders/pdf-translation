@@ -21,6 +21,7 @@ const translator = require("./translator");
 const catalog = require("./catalog");
 const docx = require("./docx");
 const delivery = require("./delivery");
+const spend = require("./spend");
 const { normalize } = require("./locales");
 
 const FREE_TIER_MAX_WORDS = parseInt(process.env.FREE_TIER_MAX_WORDS || "2000", 10);
@@ -118,6 +119,7 @@ async function translateJob(jobId) {
     if (!job || job.status !== "translating") return;
     const style = tone.promptFor(job.tone);
     const usage = { requests: 0, inputTokens: 0, outputTokens: 0 };
+    let usd = 0;
     const files = (await store.listJobFiles(jobId)).filter((f) => f.layout_status === "translating");
     if (!files.length) return; // nothing was read for this job: never deliver it empty
 
@@ -136,6 +138,7 @@ async function translateJob(jobId) {
           style,
         });
         for (const k of Object.keys(usage)) usage[k] += result.usage[k];
+        usd += (await spend.record(result.usage)) || 0; // onto the month's total, which the cap watches
         // Cancelled while the model worked: nothing more is stored.
         if ((await store.getJob(jobId))?.status !== "translating") return;
 
@@ -174,12 +177,17 @@ async function translateJob(jobId) {
       }
     }
 
-    if (usage.requests) await store.appendJobEvent(jobId, "model_usage", { model: translator.MODEL, ...usage });
+    // What this job cost: the model, its tokens, and the dollars where the model's price is known.
+    if (usage.requests) {
+      await store.appendJobEvent(jobId, "model_usage", { model: translator.MODEL, ...usage, usd: translator.price() ? Number(usd.toFixed(4)) : null });
+    }
     // Delivered only with every file in every language stored.
     if ((await store.countProcessed(ledger(jobId))) < files.length * job.target_locales.length) return;
     await delivery.complete(jobId);
     console.log(`[direct] job ${jobId} delivered (${usage.requests} requests, ${usage.inputTokens} tokens in, ${usage.outputTokens} out)`);
   } catch (err) {
+    // Requests made before it failed were paid for too.
+    await spend.record(err?.usage).catch(() => {});
     const job = await store.getJob(jobId).catch(() => null);
     const young = job && Date.now() - new Date(job.created_at).getTime() < GIVE_UP_MS;
     if (translator.isTransient(err) && young && job.status === "translating") {

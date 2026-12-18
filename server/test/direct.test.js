@@ -14,7 +14,6 @@ process.env.SQLITE_PATH = path.join(tmp, "test.db");
 process.env.TRANSLATION_ENGINE = "direct";
 delete process.env.MAILGUN_API_KEY; // no email leaves a test
 
-const Anthropic = require("@anthropic-ai/sdk");
 const db = require("../db");
 const store = require("../store");
 const layout = require("../services/layout");
@@ -23,6 +22,7 @@ const direct = require("../services/direct");
 const engine = require("../services/engine");
 const locales = require("../services/locales");
 const translator = require("../services/translator");
+const spend = require("../services/spend");
 const { buildWxrksFilename } = require("../services/filenames");
 
 const FIXTURES = path.join(__dirname, "..", "..", "spikes", "fixtures");
@@ -30,18 +30,21 @@ const WORKING = ["created", "uploading", "analyzing", "approving", "translating"
 
 // The stand-in model: every block comes back marked, so a test can tell it was translated.
 let calls = 0;
-let behaviour = null; // (request) → a message, to answer differently once
-translator.setClient({
-  beta: {
-    messages: {
-      create: async (request) => {
-        calls += 1;
-        if (behaviour) return behaviour(request);
-        const { blocks } = JSON.parse(request.messages[0].content);
-        const translations = blocks.map((b) => ({ id: b.id, text: `ÜB ${b.text}` }));
-        return { stop_reason: "end_turn", usage: { input_tokens: 100, output_tokens: 80 }, content: [{ type: "text", text: JSON.stringify({ translations }) }] };
-      },
-    },
+let behaviour = null; // (request) → an answer, to answer differently once
+const busy = () => Object.assign(new Error("try later"), { busy: true });
+translator.setProvider({
+  name: "stand-in",
+  keyName: "NO_KEY",
+  defaultModel: translator.MODEL,
+  prices: { [translator.MODEL]: [1.5, 7.5] }, // 100 tokens in and 80 out cost $0.00075
+  hasCredentials: () => true,
+  isTransient: (err) => Boolean(err.busy),
+  describe: (err) => `stand-in: ${err.message}`,
+  ask: async (request) => {
+    calls += 1;
+    if (behaviour) return behaviour(request);
+    const translations = request.payload.blocks.map((b) => ({ id: b.id, text: `ÜB ${b.text}` }));
+    return { text: JSON.stringify({ translations }), stop: "end", inputTokens: 100, outputTokens: 80 };
   },
 });
 
@@ -94,7 +97,7 @@ test("direct engine", async (t) => {
       assert.ok(events(job).includes(name), `timeline has ${name}: ${events(job).join(", ")}`);
     }
     const usage = job.timeline.find((e) => e.event === "model_usage").detail;
-    assert.deepEqual(usage, { model: translator.MODEL, requests: 1, inputTokens: 100, outputTokens: 80 });
+    assert.deepEqual(usage, { model: translator.MODEL, requests: 1, inputTokens: 100, outputTokens: 80, usd: 0.0008 });
     assert.equal(calls, 1);
 
     const files = await store.listDeliverables(job.id, { withContent: true });
@@ -170,7 +173,7 @@ test("direct engine", async (t) => {
     const job = await newJob({ file: small, name: "retry.pdf" });
     behaviour = () => {
       behaviour = null; // the next request is answered normally
-      throw new Anthropic.RateLimitError(429, { type: "error" }, "rate limited", new Headers());
+      throw busy();
     };
     await direct.run(job.id);
     const waiting = await store.getJob(job.id);
@@ -187,7 +190,7 @@ test("direct engine", async (t) => {
   await t.test("a text the model declines fails the job and gives the credits back", async () => {
     const user = await store.upsertUserByEmail("declined@example.test");
     await store.grantCredits(user.id, 100, "grant", "test");
-    behaviour = () => ({ stop_reason: "refusal", usage: { input_tokens: 5, output_tokens: 0 }, content: [] });
+    behaviour = () => ({ text: "", stop: "refused", reason: "SAFETY", inputTokens: 5, outputTokens: 0 });
     const job = await runJob({ file: small, name: "declined.pdf", tier: "paid", userId: user.id });
     behaviour = null;
     assert.equal(job.status, "failed");
@@ -212,6 +215,29 @@ test("direct engine", async (t) => {
     await direct.translateJob(job.id);
     assert.equal((await store.getJob(job.id)).status, "translating");
     await pipeline.cancelJob(job.id);
+  });
+
+  await t.test("every request is priced and added to the month, and the cap stops new uploads", async () => {
+    const before = await spend.status();
+    assert.equal(before.cap, 50);
+    assert.equal(before.reached, false);
+    assert.ok(before.usd > 0 && before.usd < 0.05, `the tests so far cost $${before.usd}`);
+    assert.ok(Math.abs(before.usd - (before.inputTokens * 1.5 + before.outputTokens * 7.5) / 1e6) < 1e-9);
+
+    const job = await runJob({ file: small, name: "priced.pdf" });
+    const after = await spend.status();
+    assert.equal(after.requests, before.requests + 1);
+    assert.ok(Math.abs(after.usd - before.usd - 0.00075) < 1e-9);
+    assert.equal(job.timeline.find((e) => e.event === "model_usage").detail.usd, 0.0008);
+
+    // Past the cap, the month is closed to new uploads (routes/jobs.js asks spend.status()).
+    await store.addModelSpend(spend.month(), { requests: 0, inputTokens: 0, outputTokens: 0, usd: 50 });
+    const full = await spend.status();
+    assert.equal(full.reached, true);
+    assert.ok(full.usd >= 50);
+    // Last month's spend doesn't count against this month's cap.
+    assert.equal(spend.month(new Date("2026-11-30T23:59:59Z")), "2026-11");
+    assert.equal((await store.getModelSpend("2026-11")) || null, null);
   });
 
   await t.test("a PDF with no text ends as no_text and never reaches the model", async () => {

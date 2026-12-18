@@ -119,6 +119,8 @@ async function activity(sinceIso) {
   }
   return {
     since: sinceIso,
+    // What the translation model has cost this month (the direct engine only; services/spend.js).
+    modelSpend: require("./engine").current() === "direct" ? await require("./spend").status() : null,
     jobs,
     people,
     purchases,
@@ -229,6 +231,16 @@ function peopleHead(a) {
   return t.newPeople ? `New people: ${t.newPeople} (${t.workEmails} with a work email)` : "New people: none";
 }
 
+// "Translation model: $3.20 of $50 this month", or null on the wxrks engine.
+function spendLine(a) {
+  const s = a.modelSpend;
+  if (!s) return null;
+  const spent = "$" + s.usd.toFixed(2);
+  if (!(s.cap > 0)) return "Translation model: " + spent + " this month (no cap)";
+  const stopped = s.reached ? ". The cap is reached: new uploads are refused until the month turns or the cap is raised (TRANSLATION_MONTHLY_CAP_USD)" : "";
+  return "Translation model: " + spent + " of $" + s.cap + " this month" + stopped;
+}
+
 function slackText(a, label) {
   const t = a.totals;
   const clean = (s) => String(s).replace(/[<>|]/g, "").replace(/[\u0000-\u001f\u007f]+/g, " ");
@@ -242,6 +254,7 @@ function slackText(a, label) {
     funnelLine(a),
     emailLine(a),
     feedbackLine(a),
+    ...(spendLine(a) ? [spendLine(a)] : []),
     ...(deletedLine(a) ? [deletedLine(a), ...a.deleted.slice(0, DELETED_MAX).map((j) => `• <${j.url}|${clean(deletedFile(j))}>`)] : []),
   ].join("\n");
   const jobs = a.jobs.slice(0, 40).map((j) => `• <${j.url}|${clean(line(j))}>`);
@@ -263,7 +276,7 @@ function emailHtml(a, label) {
 <p style="font-weight:600;">${esc(peopleHead(a))}</p>
 ${people.length ? `<ul style="padding-left:18px;">${people.join("")}</ul>` : ""}
 <p>${t.uploads} uploads · ${t.delivered} delivered · ${t.overLimit} stopped at a price · ${t.failed} failed</p>
-<p>${esc(funnelLine(a))}<br>${esc(emailLine(a))}<br>${esc(feedbackLine(a)).replace(/\n/g, "<br>")}</p>
+<p>${esc(funnelLine(a))}<br>${esc(emailLine(a))}<br>${esc(feedbackLine(a)).replace(/\n/g, "<br>")}${spendLine(a) ? "<br>" + esc(spendLine(a)) : ""}</p>
 ${deletedLine(a) ? `<p>${esc(deletedLine(a))}</p><ul style="padding-left:18px;">${a.deleted.map((j) => `<li><a href="${j.url}" style="color:#252a31;">${esc(deletedFile(j))}</a></li>`).join("")}</ul>` : ""}
 <ul style="padding-left:18px;">${rows.join("")}${buys.join("")}</ul>
 <p><a href="${base()}/admin" style="color:#252a31;">Everything on /admin</a> (sign in with your @wxrks.com email).</p></div>`;

@@ -180,13 +180,13 @@ async function refundForJob(jobId) {
 
 // --- jobs ---
 
-async function createJob({ userId, anonCookieId, tier, sourceLocale, targetLocales, orgUnitUuid, tone, excerptOf, excerptPages, excerptFirstPage, excerptTotalPages, clientIp, welcomeEligible }) {
+async function createJob({ userId, anonCookieId, tier, sourceLocale, targetLocales, orgUnitUuid, tone, excerptOf, excerptPages, excerptFirstPage, excerptTotalPages, clientIp, welcomeEligible, engine }) {
   const id = newJobId();
   const row = db
     .prepare(
       `INSERT INTO jobs (id, user_id, anon_cookie_id, tier, status, source_locale, target_locales, org_unit_uuid, timeline,
-                         tone, excerpt_of, excerpt_pages, excerpt_first_page, excerpt_total_pages, client_ip, welcome_eligible)
-       VALUES (?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`
+                         tone, excerpt_of, excerpt_pages, excerpt_first_page, excerpt_total_pages, client_ip, welcome_eligible, engine)
+       VALUES (?, ?, ?, ?, 'created', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`
     )
     .get(
       id,
@@ -195,7 +195,7 @@ async function createJob({ userId, anonCookieId, tier, sourceLocale, targetLocal
       tier,
       sourceLocale,
       JSON.stringify(targetLocales),
-      orgUnitUuid,
+      orgUnitUuid || null, // the direct engine has no wxrks org unit
       JSON.stringify([{ at: nowIso(), event: "created" }]),
       tone ? JSON.stringify(tone) : null,
       excerptOf || null,
@@ -203,7 +203,8 @@ async function createJob({ userId, anonCookieId, tier, sourceLocale, targetLocal
       excerptFirstPage || null,
       excerptTotalPages || null,
       clientIp || null,
-      welcomeEligible ? 1 : 0
+      welcomeEligible ? 1 : 0,
+      engine || "wxrks"
     );
   return parseJob(row);
 }
@@ -447,6 +448,20 @@ async function listDeliverables(jobId, { withContent = false } = {}) {
 
 async function getDeliverable(id) {
   return db.prepare(`SELECT * FROM deliverables WHERE id = ?`).get(id) || null;
+}
+
+// --- the translation model's cost, by month (services/spend.js) ---
+
+async function addModelSpend(month, { requests, inputTokens, outputTokens, usd }) {
+  db.prepare(
+    `INSERT INTO model_spend (month, requests, input_tokens, output_tokens, usd) VALUES (?, ?, ?, ?, ?)
+     ON CONFLICT(month) DO UPDATE SET requests = requests + excluded.requests, input_tokens = input_tokens + excluded.input_tokens,
+       output_tokens = output_tokens + excluded.output_tokens, usd = usd + excluded.usd`
+  ).run(month, requests || 0, inputTokens || 0, outputTokens || 0, usd || 0);
+}
+
+async function getModelSpend(month) {
+  return db.prepare(`SELECT * FROM model_spend WHERE month = ?`).get(month) || null;
 }
 
 // --- free tier ---
@@ -796,6 +811,8 @@ async function listDeletedSince(sinceIso) {
 }
 
 module.exports = {
+  addModelSpend,
+  getModelSpend,
   SESSION_MAX_AGE_MS,
   LOGIN_TOKEN_TTL_MS,
   newId,

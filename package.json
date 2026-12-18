@@ -12,9 +12,11 @@
     "dev": "nodemon server/index.js",
     "install:all": "npm install && npm install --prefix client",
     "client:dev": "npm run dev --prefix client",
-    "client:build": "npm run build --prefix client"
+    "client:build": "npm run build --prefix client",
+    "test": "node --test server/test/*.test.js"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "adm-zip": "^0.5.14",
     "axios": "^1.7.7",
     "better-sqlite3": "^11.5.0",

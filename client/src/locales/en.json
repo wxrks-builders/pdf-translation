@@ -80,6 +80,7 @@
     "too_many_languages": "Up to {max, plural, one {# language} other {# languages}} per document. For more, use the wxrks platform.",
     "target_equals_source": "Pick a language different from the document's.",
     "unsupported_file_type": "This type of file can't be translated here. Try a PDF, Word, PowerPoint or Excel file.",
+    "translation_paused": "Translations are paused for now. Please try again later.",
     "free_tier_one_file": "The free translator takes one file at a time.",
     "free_limit_reached": "The free translator takes one document a day.",
     "filename_collision": "Two file names are too similar to tell apart after upload. Rename one and try again.",

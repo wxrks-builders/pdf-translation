@@ -62,6 +62,22 @@ app.use((err, req, res, next) => {
 
 async function main() {
   await db.migrate();
+  // Fails here, at start, on a TRANSLATION_ENGINE that isn't one (services/engine.js).
+  const engine = require("./services/engine").current();
+  if (engine === "direct") {
+    const translator = require("./services/translator");
+    const spend = require("./services/spend");
+    // Better not to start than to take uploads that can only fail, or to run without the cap.
+    if (!translator.hasCredentials()) throw new Error(`TRANSLATION_ENGINE=direct needs a key for the translation model: set ${translator.keyName()}`);
+    spend.check();
+    const s = await spend.status();
+    console.log(
+      `[engine] new jobs use the direct engine (${translator.PROVIDER}, model ${translator.MODEL}, effort ${translator.EFFORT}); ` +
+        (s.cap > 0 ? `this month $${s.usd.toFixed(2)} of a $${s.cap} cap` : "no monthly cap")
+    );
+  } else {
+    console.log("[engine] new jobs use the wxrks engine");
+  }
   // Everyone from before the CRM events existed, once (services/crm.js); sent when configured.
   const crm = require("./services/crm");
   await crm.backfill().catch((err) => console.error(`[crm] backfill failed: ${err.message}`));

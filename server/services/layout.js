@@ -76,17 +76,22 @@ async function withTempDir(fn) {
   }
 }
 
-// → { units (object, kept for rebuild), segments ({id: text}, sent to wxrks), words, pages }.
+// → { units (object, kept for rebuild), segments ({id: text}, the text to translate), words, pages, scan }.
 // maxPages: LAYOUT_MAX_PAGES unless wxrks can't read the file (READER_MAX_PAGES).
-async function extract(pdfBuffer, { maxPages = LAYOUT_MAX_PAGES } = {}) {
+// scans: read a scan's OCR text too, instead of refusing it (LayoutError code 5). The direct
+// engine asks for this: it has no other reader. Such a file comes back with scan: true (also in
+// units), and must not be rebuilt as a design-kept PDF.
+async function extract(pdfBuffer, { maxPages = LAYOUT_MAX_PAGES, scans = false } = {}) {
   return withTempDir(async (dir) => {
     await fs.writeFile(path.join(dir, "in.pdf"), pdfBuffer);
-    const summary = JSON.parse(await run(["extract", path.join(dir, "in.pdf"), dir, String(maxPages)]));
+    const args = ["extract", path.join(dir, "in.pdf"), dir, String(maxPages)];
+    const summary = JSON.parse(await run(scans ? [...args, "--scans"] : args));
     return {
       units: JSON.parse(await fs.readFile(path.join(dir, "units.json"), "utf8")),
       segments: JSON.parse(await fs.readFile(path.join(dir, "segments.json"), "utf8")),
       words: summary.words,
       pages: summary.pages,
+      scan: Boolean(summary.scan),
     };
   });
 }

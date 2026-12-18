@@ -6,6 +6,8 @@
  * locale is the wxrks code as served by GET /language.
  */
 const wxrks = require("./wxrks");
+const engine = require("./engine");
+const catalog = require("./catalog");
 
 const TTL_MS = 30 * 60 * 1000;
 let cache = null; // { at, list }
@@ -19,6 +21,8 @@ function sameLocale(a, b) {
 }
 
 async function listLanguages() {
+  // The direct engine brings its own list (services/catalog.js): no wxrks account to ask.
+  if (engine.current() === "direct") return catalog.LANGUAGES;
   if (cache && Date.now() - cache.at < TTL_MS) return cache.list;
   const list = await wxrks.listLanguages();
   cache = { at: Date.now(), list };

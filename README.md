@@ -69,7 +69,7 @@ Settings for the direct engine:
 
 Gemini is called over HTTPS with the key in a header, without Google's SDK, which needs Node 22 (the image runs Node 20). Claude goes through Anthropic's SDK.
 
-Tests: `npm test`. The end-to-end one runs real PDFs through PyMuPDF with a stand-in for the model, and skips itself when `LAYOUT_PYTHON` has no PyMuPDF.
+Tests: `npm test`. The end-to-end ones run real PDFs, broken ones too, through PyMuPDF with a stand-in for the model, and skip themselves when `LAYOUT_PYTHON` has no PyMuPDF.
 
 ## Stack
 

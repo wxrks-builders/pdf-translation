@@ -36,7 +36,14 @@ font, shrunk to fit. Proven on spike 7 (spikes/07-inplace-pdf.py has the verdict
 Exit codes: 0 ok · 3 a translation needs characters the bundled fonts lack (a script with no
 bundled font, such as Chinese; Latin, Arabic, Devanagari and Tamil have one)
 · 4 too many pages (LAYOUT_MAX_PAGES) · 5 a scan: its text is an OCR layer over pictures, so a
-design-kept PDF would draw over words still in the picture · anything else is a crash.
+design-kept PDF would draw over words still in the picture · 6 not a PDF that can be read (not a
+PDF at all, cut off, damaged, or locked with a password) · 1 anything else that went wrong.
+
+Nothing but JSON goes to stdout: the result as one object where a subcommand prints one, or on
+any failure {"error": code}, with code one of fonts_not_covered, too_many_pages, scanned_pdf,
+unreadable_pdf, layout_failed (fail() below). services/layout.js passes on that code and nothing
+else. The detail — file paths, a Python traceback, MuPDF's own messages — goes to stderr, for the
+server log.
 
 PyMuPDF is AGPL-3.0, which is why this repository is AGPL-3.0 too.
 """
@@ -44,10 +51,18 @@ import json
 import os
 import re
 import sys
+import traceback
 import unicodedata
 from pathlib import Path
 
 import pymupdf
+
+# PyMuPDF prints MuPDF's errors on stdout ("MuPDF error: ..."), where they landed in front of this
+# script's JSON. They are switched off here and read back in fail(); whatever else the library has
+# to say goes to stderr.
+pymupdf.TOOLS.mupdf_display_errors(False)
+pymupdf.TOOLS.mupdf_display_warnings(False)
+pymupdf.set_messages(stream=sys.stderr)
 
 FONTS = Path(__file__).parent / "fonts"
 MAX_PAGES = int(os.environ.get("LAYOUT_MAX_PAGES", "100"))
@@ -100,6 +115,25 @@ class Unsupported(Exception):
 
 class Scanned(Exception):
     pass
+
+
+class TooLong(Exception):
+    pass
+
+
+class Unreadable(Exception):
+    pass
+
+
+def open_pdf(pdf):
+    """The visitor's file as a document, or Unreadable: not a PDF at all, cut off, or locked."""
+    try:
+        doc = pymupdf.open(pdf)
+    except Exception as e:
+        raise Unreadable("could not be opened") from e
+    if doc.needs_pass:
+        raise Unreadable("needs a password")
+    return doc
 
 
 # Tesseract language models (tessdata_fast). The Docker image puts them in TESSDATA_PREFIX.
@@ -240,10 +274,9 @@ def page_lines(page):
 
 
 def extract(pdf, out_dir, max_pages=MAX_PAGES, scans=False):
-    doc = pymupdf.open(pdf)
+    doc = open_pdf(pdf)
     if len(doc) > max_pages:
-        print(f"{len(doc)} pages > {max_pages}", file=sys.stderr)
-        sys.exit(4)
+        raise TooLong(f"{len(doc)} pages > {max_pages}")
     scan = any(base_font(f[3]).startswith(OCR_FONTS) for page in doc for f in page.get_fonts(full=True))
     if scan and not scans:
         raise Scanned("the text is an OCR layer over scanned pages")
@@ -574,7 +607,7 @@ def rebuild(pdf, units_path, translated_path, out_dir, images=True):
     if wanted and len(drawable) < len(wanted) * 0.8:
         raise Unsupported(f"the bundled fonts cover only {len(drawable)} of {len(wanted)} translated units")
 
-    doc = pymupdf.open(pdf)
+    doc = open_pdf(pdf)
     for pno, page in enumerate(doc):
         page_w = page.rect.width
         todo = [u for u in wanted if u["page"] == pno and u["id"] in drawable]
@@ -658,7 +691,9 @@ def rebuild(pdf, units_path, translated_path, out_dir, images=True):
 
 
 def preview(pdf, out_path, page_no=0):
-    doc = pymupdf.open(pdf)
+    doc = open_pdf(pdf)
+    if not len(doc):  # a cut-off file MuPDF repaired down to nothing; doc[-1] would never return
+        raise Unreadable("no pages")
     page = doc[min(max(page_no, 0), len(doc) - 1)]
     zoom = min(PREVIEW_WIDTH / page.rect.width, 3)
     pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
@@ -672,7 +707,7 @@ SCAN_SAMPLE_PAGES = 3
 
 
 def excerpt(pdf, out_path, max_words):
-    doc = pymupdf.open(pdf)
+    doc = open_pdf(pdf)
     counts = [len(page.get_text("words")) for page in doc]
     look = range(min(len(doc), SAMPLE_LOOK_PAGES))
     start = next((i for i in look if counts[i] >= SAMPLE_MIN_WORDS), None)
@@ -698,7 +733,7 @@ def excerpt(pdf, out_path, max_words):
 
 
 def text(pdf, max_words):
-    doc = pymupdf.open(pdf)
+    doc = open_pdf(pdf)
     paragraphs, count = [], 0
     for page in doc:
         for block in page.get_text("blocks", sort=True):
@@ -727,7 +762,7 @@ def needs_ocr(page):
 
 
 def ocr(pdf, out_path, languages):
-    doc = pymupdf.open(pdf)
+    doc = open_pdf(pdf)
     scanned = [i for i, page in enumerate(doc) if needs_ocr(page)]
     result = {"scanned": len(scanned), "pages": 0, "words": 0, "reason": None}
     data = next((d for d in TESSDATA_DIRS if d and Path(d, "eng.traineddata").exists()), None)
@@ -740,8 +775,7 @@ def ocr(pdf, out_path, languages):
         print(json.dumps(result))
         return
     if len(scanned) > MAX_PAGES:
-        print(f"{len(doc)} pages > LAYOUT_MAX_PAGES={MAX_PAGES}", file=sys.stderr)
-        sys.exit(4)
+        raise TooLong(f"{len(doc)} pages > LAYOUT_MAX_PAGES={MAX_PAGES}")
     if not data or not wanted or wanted[0] not in have:
         result["reason"] = "language" if data else "no_models"
         print(json.dumps(result))
@@ -765,6 +799,15 @@ def ocr(pdf, out_path, languages):
     print(json.dumps(result))
 
 
+def fail(code, error, detail):
+    """Every failure ends here. stdout gets the reason as one JSON object: a fixed code, the only
+    thing services/layout.js stores on a job or shows a visitor. stderr gets the detail (file
+    paths, a traceback, what MuPDF said), which layout.js writes to the server log."""
+    print("\n".join(s for s in (pymupdf.TOOLS.mupdf_warnings(), detail) if s), file=sys.stderr)
+    print(json.dumps({"error": error}))
+    sys.exit(code)
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     try:
@@ -784,8 +827,13 @@ if __name__ == "__main__":
         else:
             sys.exit(__doc__)
     except Unsupported as e:
-        print(str(e), file=sys.stderr)
-        sys.exit(3)
+        fail(3, "fonts_not_covered", str(e))
+    except TooLong as e:
+        fail(4, "too_many_pages", str(e))
     except Scanned as e:
-        print(str(e), file=sys.stderr)
-        sys.exit(5)
+        fail(5, "scanned_pdf", str(e))
+    except (Unreadable, pymupdf.FileDataError, pymupdf.mupdf.FzErrorBase):
+        # The file itself: it would not open, or MuPDF gave up part-way through reading it.
+        fail(6, "unreadable_pdf", traceback.format_exc())
+    except Exception:
+        fail(1, "layout_failed", traceback.format_exc())

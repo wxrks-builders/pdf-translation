@@ -6,6 +6,11 @@
  * the DOCX deliverable never depends on it — except for a PDF wxrks can't read (job_files
  * .reader_only): this path is then its whole translation, and services/docx.js builds its Word
  * file from the same translated segments.
+ *
+ * A failure leaves this file as a LayoutError whose message is one of REASONS: a fixed code, safe
+ * to store on a job and to show a visitor. What the script said about it (file paths on this
+ * server, a Python traceback, MuPDF's own messages) is written to the server log here and goes
+ * no further: a visitor can upload a file made to fail.
  */
 const { execFile } = require("child_process");
 const fs = require("fs/promises");
@@ -24,11 +29,33 @@ const READER_MAX_PAGES = parseInt(process.env.LAYOUT_READER_MAX_PAGES || "1000",
 
 let available = null;
 
+// Why the script failed, in its own word for it (pdf_layout.py fail()). layout_failed is also
+// what anything else is called: a crash, a timeout, an answer that isn't the script's JSON.
+const REASONS = ["fonts_not_covered", "too_many_pages", "scanned_pdf", "unreadable_pdf", "layout_failed"];
+
 class LayoutError extends Error {
-  constructor(message, code) {
-    super(message);
-    this.code = code; // 3 = script not covered by the bundled fonts, 4 = too many pages, 5 = a scan
+  constructor(reason, code) {
+    super(REASONS.includes(reason) ? reason : "layout_failed");
+    // The script's exit code: 3 = script not covered by the bundled fonts, 4 = too many pages,
+    // 5 = a scan, 6 = not a PDF that can be read.
+    this.code = code;
     this.soft = code === 3 || code === 4 || code === 5;
+  }
+}
+
+// The end of a text, on one line, for the log: a traceback says what went wrong in its last lines.
+// One line, and no control characters: part of it can come from the uploaded file.
+const tail = (text, max = 2000) =>
+  String(text || "").trim().slice(-max).replace(/\s*[\r\n]+\s*/g, " | ").replace(/[\x00-\x1f\x7f]/g, "");
+
+// The script's answer: the JSON object on the last line of its stdout, or null. Whatever else
+// landed on stdout is never parsed and never passed on.
+function answer(stdout) {
+  try {
+    const parsed = JSON.parse(String(stdout || "").trim().split("\n").pop());
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
   }
 }
 
@@ -48,11 +75,22 @@ function ocrLanguages(locale) {
   return lang === "eng" ? "eng" : `${lang}+eng`;
 }
 
-function run(args, timeoutMs = TIMEOUT_MS) {
+// → the script's answer (null for a subcommand that prints none). expectAnswer: the caller needs
+// one, so stdout without it is a failure too.
+function run(args, { timeoutMs = TIMEOUT_MS, expectAnswer = false } = {}) {
   return new Promise((resolve, reject) => {
     execFile(PYTHON, [SCRIPT, ...args], { timeout: timeoutMs, maxBuffer: 10 * 1024 * 1024 }, (err, stdout, stderr) => {
-      if (err) return reject(new LayoutError((stderr || err.message).trim().slice(0, 300), err.code));
-      resolve(stdout);
+      const said = answer(stdout);
+      if (err) {
+        const failure = new LayoutError(said?.error, err.code);
+        console.warn(`[layout] ${args[0]} failed (${failure.message}, exit ${err.code ?? err.signal}): ${tail(stderr || err.message)}`);
+        return reject(failure);
+      }
+      if (expectAnswer && !said) {
+        console.warn(`[layout] ${args[0]} answered with something other than its JSON: ${tail(stdout, 300)}`);
+        return reject(new LayoutError("layout_failed"));
+      }
+      resolve(said);
     });
   });
 }
@@ -68,11 +106,18 @@ async function isAvailable() {
 }
 
 async function withTempDir(fn) {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), "layout-"));
+  let dir;
   try {
+    dir = await fs.mkdtemp(path.join(os.tmpdir(), "layout-"));
     return await fn(dir);
+  } catch (err) {
+    if (err instanceof LayoutError) throw err;
+    // A file the script should have written and didn't, or one that isn't JSON, a full disk:
+    // these messages name paths on this server.
+    console.warn(`[layout] ${tail(err?.stack || err)}`);
+    throw new LayoutError("layout_failed");
   } finally {
-    await fs.rm(dir, { recursive: true, force: true });
+    if (dir) await fs.rm(dir, { recursive: true, force: true });
   }
 }
 
@@ -85,7 +130,7 @@ async function extract(pdfBuffer, { maxPages = LAYOUT_MAX_PAGES, scans = false }
   return withTempDir(async (dir) => {
     await fs.writeFile(path.join(dir, "in.pdf"), pdfBuffer);
     const args = ["extract", path.join(dir, "in.pdf"), dir, String(maxPages)];
-    const summary = JSON.parse(await run(scans ? [...args, "--scans"] : args));
+    const summary = await run(scans ? [...args, "--scans"] : args, { expectAnswer: true });
     return {
       units: JSON.parse(await fs.readFile(path.join(dir, "units.json"), "utf8")),
       segments: JSON.parse(await fs.readFile(path.join(dir, "segments.json"), "utf8")),
@@ -105,7 +150,7 @@ async function rebuild(pdfBuffer, units, translated) {
     await fs.writeFile(path.join(dir, "units.json"), JSON.stringify(units));
     await fs.writeFile(path.join(dir, "translated.json"), JSON.stringify(translated));
     const args = ["rebuild", path.join(dir, "in.pdf"), path.join(dir, "units.json"), path.join(dir, "translated.json"), dir];
-    await run(images ? args : [...args, "--no-images"], TIMEOUT_MS + pages * 1000);
+    await run(images ? args : [...args, "--no-images"], { timeoutMs: TIMEOUT_MS + pages * 1000 });
     return {
       design: await fs.readFile(path.join(dir, "design.pdf")),
       images: images ? await fs.readFile(path.join(dir, "images.pdf")) : null,
@@ -128,7 +173,7 @@ async function preview(pdfBuffer, page = 0) {
 async function excerpt(pdfBuffer, maxWords) {
   return withTempDir(async (dir) => {
     await fs.writeFile(path.join(dir, "in.pdf"), pdfBuffer);
-    const summary = JSON.parse(await run(["excerpt", path.join(dir, "in.pdf"), path.join(dir, "sample.pdf"), String(maxWords)]));
+    const summary = await run(["excerpt", path.join(dir, "in.pdf"), path.join(dir, "sample.pdf"), String(maxWords)], { expectAnswer: true });
     return {
       pdf: summary.pages ? await fs.readFile(path.join(dir, "sample.pdf")) : null,
       pages: summary.pages,
@@ -144,7 +189,7 @@ async function excerpt(pdfBuffer, maxWords) {
 async function text(pdfBuffer, maxWords) {
   return withTempDir(async (dir) => {
     await fs.writeFile(path.join(dir, "in.pdf"), pdfBuffer);
-    return JSON.parse(await run(["text", path.join(dir, "in.pdf"), String(maxWords)])).text;
+    return (await run(["text", path.join(dir, "in.pdf"), String(maxWords)], { expectAnswer: true })).text;
   });
 }
 
@@ -153,7 +198,7 @@ async function text(pdfBuffer, maxWords) {
 async function ocr(pdfBuffer, locale) {
   return withTempDir(async (dir) => {
     await fs.writeFile(path.join(dir, "in.pdf"), pdfBuffer);
-    const summary = JSON.parse(await run(["ocr", path.join(dir, "in.pdf"), path.join(dir, "out.pdf"), ocrLanguages(locale)]));
+    const summary = await run(["ocr", path.join(dir, "in.pdf"), path.join(dir, "out.pdf"), ocrLanguages(locale)], { expectAnswer: true });
     return {
       pdf: summary.pages && summary.words ? await fs.readFile(path.join(dir, "out.pdf")) : null,
       scanned: summary.scanned,
